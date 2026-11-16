@@ -62,15 +62,22 @@ export default function ProductDetailModal({ product, isOpen, onClose, onAddToCa
             setIsAdded(false);
             setShowSizeGuide(false);
 
-            // Selalu pertahankan foto asli produk agar tidak tertukar dengan produk lain
-            setActivePhoto(getProductPhoto(product.nama_produk));
+            if (firstColor && firstColor.foto) {
+                setActivePhoto(firstColor.foto);
+            } else {
+                setActivePhoto(getProductPhoto(product.nama_produk));
+            }
         }
     }, [product]);
 
-    // Handle switching color: perbarui pilihan warna tanpa mengubah foto menjadi produk lain
+    // Handle switching color: perbarui foto sesuai foto varian warna produk yang dipilih
     const handleSelectColor = (color) => {
         setSelectedColor(color);
-        setActivePhoto(getProductPhoto(product.nama_produk));
+        if (color.foto) {
+            setActivePhoto(color.foto);
+        } else {
+            setActivePhoto(getProductPhoto(product.nama_produk));
+        }
     };
 
     const handleAddToCart = () => {
@@ -78,7 +85,7 @@ export default function ProductDetailModal({ product, isOpen, onClose, onAddToCa
             size: selectedSize,
             color: selectedColor?.nama || null,
             colorHex: selectedColor?.hex || null,
-            photo: getProductPhoto(product.nama_produk)
+            photo: activePhoto || getProductPhoto(product.nama_produk)
         });
         setIsAdded(true);
         setTimeout(() => {
