@@ -107,7 +107,7 @@ export default function WishlistModal({
                         <div>
                             <div className="flex items-center gap-2">
                                 <h3 className="text-base font-bold text-stone-900 tracking-tight">
-                                    Wishlist Saya
+                                    Daftar Keinginan (Wishlist) Saya
                                 </h3>
                                 <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-stone-200/80 text-stone-700">
                                     {wishlistItems.length} Produk
@@ -122,7 +122,7 @@ export default function WishlistModal({
                     <button
                         onClick={onClose}
                         className="w-9 h-9 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 flex items-center justify-center transition-colors"
-                        title="Tutup Wishlist"
+                        title="Tutup"
                     >
                         <X className="w-5 h-5" />
                     </button>
@@ -136,7 +136,7 @@ export default function WishlistModal({
                             <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
                             <input
                                 type="text"
-                                placeholder="Cari barang dalam wishlist..."
+                                placeholder="Cari barang dalam daftar keinginan..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 className="w-full pl-9 pr-3 py-1.5 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-900 text-stone-900"
@@ -230,7 +230,7 @@ export default function WishlistModal({
                                 <Heart className="w-8 h-8 stroke-[1.5]" />
                             </div>
                             <h4 className="font-bold text-sm text-stone-800">
-                                Wishlist Anda Masih Kosong
+                                Daftar Keinginan Masih Kosong
                             </h4>
                             <p className="text-xs text-stone-500 mt-1 max-w-sm mx-auto leading-relaxed">
                                 Jelajahi katalog RupaKala dan klik ikon hati pada produk favorit Anda untuk menyimpannya di sini.
@@ -366,8 +366,8 @@ export default function WishlistModal({
                                         {onRemoveFromWishlist && (
                                             <button
                                                 onClick={() => onRemoveFromWishlist(product.id_produk)}
-                                                className="w-8 h-8 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors"
-                                                title="Hapus dari Wishlist"
+                                                className="w-8 h-8 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer"
+                                                title="Hapus dari Daftar Keinginan"
                                             >
                                                 <Trash2 className="w-3.5 h-3.5" />
                                             </button>

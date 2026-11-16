@@ -9,21 +9,21 @@ File-file data sekarang sudah dipisahkan ke dalam folder khusus agar Anda **sang
 ```text
 toko-online/
 ├── database/
-│   ├── data/                      ⭐ FOLDER UTAMA DATA (SANGAT MUDAH DICARI)
-│   │   ├── produk.php             👉 Tempat mengatur NAMA PRODUK, HARGA JUAL (Rp), STOK, dll.
-│   │   ├── kategori.php           👉 Tempat mengatur DAFTAR KATEGORI
-│   │   └── pengguna.php           👉 Tempat data AKUN PENGGUNA DEMO
+│   ├── data/                       FOLDER UTAMA DATA (SANGAT MUDAH DICARI)
+│   │   ├── produk.php              Tempat mengatur NAMA PRODUK, HARGA JUAL (Rp), STOK, dll.
+│   │   ├── kategori.php            Tempat mengatur DAFTAR KATEGORI
+│   │   └── pengguna.php            Tempat data AKUN PENGGUNA DEMO
 │   └── seeders/
-│       ├── ProdukSeeder.php       👉 Seeder khusus produk & harga
-│       ├── KategoriSeeder.php     👉 Seeder khusus kategori
-│       ├── UserSeeder.php         👉 Seeder khusus user
-│       ├── TransaksiSeeder.php    👉 Seeder khusus riwayat transaksi
-│       └── DatabaseSeeder.php     👉 Seeder induk yang memanggil semuanya
+│       ├── ProdukSeeder.php        Seeder khusus produk & harga
+│       ├── KategoriSeeder.php      Seeder khusus kategori
+│       ├── UserSeeder.php          Seeder khusus user
+│       ├── TransaksiSeeder.php     Seeder khusus riwayat transaksi
+│       └── DatabaseSeeder.php      Seeder induk yang memanggil semuanya
 │
 └── resources/
     └── js/
         └── data/
-            └── productPhotos.js   👉 Daftar link foto resolusi tinggi produk
+            └── productPhotos.js    Daftar link foto resolusi tinggi produk
 ```
 
 ---

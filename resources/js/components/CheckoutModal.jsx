@@ -144,7 +144,7 @@ export default function CheckoutModal({
                                             <span>{item.qty} x {formatRupiah(item.harga)}</span>
                                             {item.selectedSize && (
                                                 <span className="font-bold text-stone-700 bg-stone-200/80 px-1.5 py-0.2 rounded text-[10px]">
-                                                    Size: {item.selectedSize}
+                                                    Ukuran: {item.selectedSize}
                                                 </span>
                                             )}
                                             {item.selectedColor && (
@@ -155,7 +155,7 @@ export default function CheckoutModal({
                                                             style={{ backgroundColor: item.selectedColorHex }}
                                                         />
                                                     )}
-                                                    {item.selectedColor}
+                                                    Warna: {item.selectedColor}
                                                 </span>
                                             )}
                                         </div>
@@ -249,7 +249,7 @@ export default function CheckoutModal({
                     <div className="bg-stone-50 rounded-xl p-3 border border-stone-200">
                         <div className="flex items-center justify-between mb-1.5">
                             <span className="text-[11px] font-bold text-stone-700">
-                                Mode Uji Coba Transaksi (Payment Sandbox)
+                                Mode Uji Coba Transaksi (Simulasi Alur Flowchart)
                             </span>
                             <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-white text-stone-600 border border-stone-200">
                                 Pengujian Sistem

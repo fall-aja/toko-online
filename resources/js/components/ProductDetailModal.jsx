@@ -62,20 +62,15 @@ export default function ProductDetailModal({ product, isOpen, onClose, onAddToCa
             setIsAdded(false);
             setShowSizeGuide(false);
 
-            if (firstColor && firstColor.foto) {
-                setActivePhoto(firstColor.foto);
-            } else {
-                setActivePhoto(getProductPhoto(product.nama_produk));
-            }
+            // Selalu pertahankan foto asli produk agar tidak tertukar dengan produk lain
+            setActivePhoto(getProductPhoto(product.nama_produk));
         }
     }, [product]);
 
-    // Handle switching color
+    // Handle switching color: perbarui pilihan warna tanpa mengubah foto menjadi produk lain
     const handleSelectColor = (color) => {
         setSelectedColor(color);
-        if (color.foto) {
-            setActivePhoto(color.foto);
-        }
+        setActivePhoto(getProductPhoto(product.nama_produk));
     };
 
     const handleAddToCart = () => {
@@ -83,7 +78,7 @@ export default function ProductDetailModal({ product, isOpen, onClose, onAddToCa
             size: selectedSize,
             color: selectedColor?.nama || null,
             colorHex: selectedColor?.hex || null,
-            photo: activePhoto
+            photo: getProductPhoto(product.nama_produk)
         });
         setIsAdded(true);
         setTimeout(() => {
@@ -282,7 +277,7 @@ export default function ProductDetailModal({ product, isOpen, onClose, onAddToCa
                                                     <table className="w-full text-[10px] text-left">
                                                         <thead>
                                                             <tr className="border-b border-stone-200 text-stone-400">
-                                                                <th className="py-1">Size</th>
+                                                                <th className="py-1">Ukuran</th>
                                                                 <th className="py-1">Lebar Dada</th>
                                                                 <th className="py-1">Panjang Baju</th>
                                                                 <th className="py-1">Panjang Tangan</th>

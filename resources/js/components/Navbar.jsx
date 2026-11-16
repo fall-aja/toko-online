@@ -215,7 +215,7 @@ export default function Navbar({
                             }}
                         />
 
-                        {/* 1. Home */}
+                        {/* 1. Beranda */}
                         <button
                             ref={(el) => (navItemRefs.current['home'] = el)}
                             onClick={() => handleNavClick('home')}
@@ -226,10 +226,10 @@ export default function Navbar({
                                     : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100/60 font-medium'
                             }`}
                         >
-                            Home
+                            Beranda
                         </button>
 
-                        {/* 2. Categories with Samsung-style dropdown */}
+                        {/* 2. Kategori dengan dropdown */}
                         <div 
                             className="relative" 
                             ref={categoriesRef}
@@ -250,7 +250,7 @@ export default function Navbar({
                                         : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100/60 font-medium'
                                 }`}
                             >
-                                <span>Categories</span>
+                                <span>Kategori</span>
                                 <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ease-out text-stone-500 ${
                                     isCategoriesOpen ? 'rotate-180 text-stone-900' : ''
                                 }`} />
@@ -307,7 +307,7 @@ export default function Navbar({
                             </div>
                         </div>
 
-                        {/* 3. New Arrivals */}
+                        {/* 3. Produk Terbaru */}
                         <button
                             ref={(el) => (navItemRefs.current['new_arrivals'] = el)}
                             onClick={() => handleNavClick('new_arrivals')}
@@ -318,10 +318,10 @@ export default function Navbar({
                                     : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100/60 font-medium'
                             }`}
                         >
-                            New Arrivals
+                            Produk Terbaru
                         </button>
 
-                        {/* 4. Shop */}
+                        {/* 4. Katalog Belanja */}
                         <button
                             ref={(el) => (navItemRefs.current['shop'] = el)}
                             onClick={() => handleNavClick('shop')}
@@ -332,10 +332,10 @@ export default function Navbar({
                                     : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100/60 font-medium'
                             }`}
                         >
-                            Shop
+                            Katalog Belanja
                         </button>
 
-                        {/* 5. Best Sellers */}
+                        {/* 5. Produk Terlaris */}
                         <button
                             ref={(el) => (navItemRefs.current['best_sellers'] = el)}
                             onClick={() => handleNavClick('best_sellers')}
@@ -346,10 +346,10 @@ export default function Navbar({
                                     : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100/60 font-medium'
                             }`}
                         >
-                            Best Sellers
+                            Produk Terlaris
                         </button>
 
-                        {/* 6. About */}
+                        {/* 6. Tentang Kami */}
                         <button
                             ref={(el) => (navItemRefs.current['about'] = el)}
                             onClick={() => handleNavClick('about')}
@@ -360,10 +360,10 @@ export default function Navbar({
                                     : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100/60 font-medium'
                             }`}
                         >
-                            About
+                            Tentang Kami
                         </button>
 
-                        {/* 7. Contact */}
+                        {/* 7. Hubungi Kami */}
                         <button
                             ref={(el) => (navItemRefs.current['contact'] = el)}
                             onClick={() => handleNavClick('contact')}
@@ -374,7 +374,7 @@ export default function Navbar({
                                     : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100/60 font-medium'
                             }`}
                         >
-                            Contact
+                            Hubungi Kami
                         </button>
 
                     </nav>
@@ -435,7 +435,7 @@ export default function Navbar({
                         <button
                             onClick={onOpenWishlist}
                             className="relative p-2 text-stone-700 hover:text-stone-950 hover:bg-stone-100/70 rounded-full transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none cursor-pointer"
-                            title="Daftar Keinginan (Wishlist)"
+                            title="Daftar Keinginan"
                         >
                             <Heart className="w-5 h-5 stroke-[1.75]" />
                             {wishlistCount > 0 && (
@@ -583,7 +583,7 @@ export default function Navbar({
                                             className="w-full px-4 py-2 text-left text-xs text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition-colors font-medium"
                                         >
                                             <LogOut className="w-3.5 h-3.5" />
-                                            <span>Keluar (Logout)</span>
+                                            <span>Keluar dari Akun</span>
                                         </button>
                                     </div>
                                 </div>
@@ -626,13 +626,13 @@ export default function Navbar({
                             activeNavLink === 'home' ? 'text-stone-950 font-bold' : 'text-stone-600'
                         }`}
                     >
-                        <span>Home</span>
+                        <span>Beranda</span>
                         {activeNavLink === 'home' && <span className="w-2 h-2 rounded-full bg-[#d9534f]" />}
                     </button>
 
                     <div className="py-1">
                         <div className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">
-                            Categories
+                            Kategori Produk
                         </div>
                         <div className="pl-2 space-y-1">
                             <button
@@ -664,7 +664,7 @@ export default function Navbar({
                             activeNavLink === 'new_arrivals' ? 'text-stone-950 font-bold' : 'text-stone-600'
                         }`}
                     >
-                        <span>New Arrivals</span>
+                        <span>Produk Terbaru</span>
                         {activeNavLink === 'new_arrivals' && <span className="w-2 h-2 rounded-full bg-[#d9534f]" />}
                     </button>
 
@@ -674,7 +674,7 @@ export default function Navbar({
                             activeNavLink === 'shop' ? 'text-stone-950 font-bold' : 'text-stone-600'
                         }`}
                     >
-                        <span>Shop</span>
+                        <span>Katalog Belanja</span>
                         {activeNavLink === 'shop' && <span className="w-2 h-2 rounded-full bg-[#d9534f]" />}
                     </button>
 
@@ -684,7 +684,7 @@ export default function Navbar({
                             activeNavLink === 'best_sellers' ? 'text-stone-950 font-bold' : 'text-stone-600'
                         }`}
                     >
-                        <span>Best Sellers</span>
+                        <span>Produk Terlaris</span>
                         {activeNavLink === 'best_sellers' && <span className="w-2 h-2 rounded-full bg-[#d9534f]" />}
                     </button>
 
@@ -694,7 +694,7 @@ export default function Navbar({
                             activeNavLink === 'about' ? 'text-stone-950 font-bold' : 'text-stone-600'
                         }`}
                     >
-                        <span>About</span>
+                        <span>Tentang Kami</span>
                     </button>
 
                     <button
@@ -703,7 +703,7 @@ export default function Navbar({
                             activeNavLink === 'contact' ? 'text-stone-950 font-bold' : 'text-stone-600'
                         }`}
                     >
-                        <span>Contact</span>
+                        <span>Hubungi Kami</span>
                     </button>
 
                     {/* Flowchart Modal Button on Mobile */}

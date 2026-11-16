@@ -10,22 +10,22 @@ import {
 } from 'lucide-react';
 import { formatRupiah, getProductPhoto } from '../utils';
 
-// Helper to determine product badge matching ShopifyRetail reference
+// Helper to determine product badge matching Indonesian terms
 function getProductBadge(product) {
     const name = (product.nama_produk || '').toLowerCase();
     if (name.includes('hitam') || name.includes('hoodie') || name.includes('ultra')) {
-        return { label: 'Best Seller', bg: 'bg-[#e07000]' };
+        return { label: 'Terlaris', bg: 'bg-[#e07000]' };
     }
     if (name.includes('biru') || name.includes('sneakers') || name.includes('cokelat') || name.includes('keyboard')) {
-        return { label: 'New', bg: 'bg-[#194d33]' };
+        return { label: 'Terbaru', bg: 'bg-[#194d33]' };
     }
     if (name.includes('cream') || name.includes('backpack') || name.includes('earphone') || name.includes('linen')) {
-        return { label: 'Sale', bg: 'bg-[#204a2c]' };
+        return { label: 'Diskon', bg: 'bg-[#204a2c]' };
     }
     const badges = [
-        { label: 'Sale', bg: 'bg-[#204a2c]' },
-        { label: 'Best Seller', bg: 'bg-[#e07000]' },
-        { label: 'New', bg: 'bg-[#194d33]' }
+        { label: 'Diskon', bg: 'bg-[#204a2c]' },
+        { label: 'Terlaris', bg: 'bg-[#e07000]' },
+        { label: 'Terbaru', bg: 'bg-[#194d33]' }
     ];
     return badges[product.id_produk % badges.length];
 }
@@ -91,11 +91,11 @@ export default function ProductCatalog({
     return (
         <div className="space-y-6">
             
-            {/* Featured Products Section Header matching ShopifyRetail example */}
+            {/* Section Header Produk Pilihan */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
                 <div>
                     <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 font-sans">
-                        Featured Products
+                        Koleksi Produk Pilihan
                     </h2>
                 </div>
 
@@ -106,7 +106,7 @@ export default function ProductCatalog({
                         }}
                         className="text-xs sm:text-sm font-semibold text-[#204a2c] hover:text-[#132e1b] flex items-center gap-1.5 transition-colors group cursor-pointer"
                     >
-                        <span>View all products</span>
+                        <span>Lihat Semua Produk</span>
                         <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                     </button>
                 </div>
@@ -198,7 +198,7 @@ export default function ProductCatalog({
                         const isWishlisted = wishlistIds.includes(product.id_produk);
                         const badge = getProductBadge(product);
                         const reviewCount = getProductReviews(product);
-                        const isSale = badge.label === 'Sale';
+                        const isSale = badge.label === 'Diskon';
                         const originalPrice = isSale 
                             ? Math.round((product.harga * 1.25) / 5000) * 5000 
                             : null;
@@ -221,7 +221,7 @@ export default function ProductCatalog({
                                             loading="lazy"
                                         />
 
-                                        {/* Status Badge (Sale, Best Seller, New) */}
+                                        {/* Status Badge (Diskon, Terlaris, Terbaru) */}
                                         <div className="absolute top-2.5 left-2.5 z-10">
                                             {isOutOfStock ? (
                                                 <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-stone-800 text-white shadow-2xs">
@@ -241,7 +241,7 @@ export default function ProductCatalog({
                                                 if (onToggleWishlist) onToggleWishlist(product);
                                             }}
                                             className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/95 hover:bg-white flex items-center justify-center text-stone-700 shadow-2xs transition-transform hover:scale-110 focus:outline-none z-10"
-                                            title={isWishlisted ? 'Hapus dari Wishlist' : 'Tambah ke Wishlist'}
+                                            title={isWishlisted ? 'Hapus dari Daftar Keinginan' : 'Tambah ke Daftar Keinginan'}
                                         >
                                             <Heart className={`w-3.5 h-3.5 transition-colors ${
                                                 isWishlisted 

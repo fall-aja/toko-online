@@ -6,17 +6,21 @@ import {
     X,
     UserCheck,
     Tag,
-    ShoppingBag,
-    ShoppingCart,
-    CreditCard,
-    CheckCircle,
-    Server
+    ShoppingBag, 
+    ShoppingCart, 
+    CreditCard, 
+    CheckCircle, 
+    Server,
+    Image as ImageIcon,
+    ExternalLink,
+    Maximize2
 } from 'lucide-react';
 
 export default function FlowchartModal({ isOpen, onClose }) {
     if (!isOpen) return null;
 
-    const [activeTab, setActiveTab] = useState('flowchart'); // 'flowchart' | 'erd'
+    const [activeTab, setActiveTab] = useState('flowchart'); // 'flowchart' | 'erd' | 'diagram'
+    const [selectedDiagram, setSelectedDiagram] = useState('flowchart'); // 'flowchart' | 'erd'
 
     // 5 Tahap Flowchart Sesuai Flowchart Toko-Online
     const flowchartSteps = [
@@ -68,7 +72,7 @@ export default function FlowchartModal({ isOpen, onClose }) {
                 },
                 { 
                     label: 'Cek Status Bayar', 
-                    action: 'Jika GAGAL: Tampilkan notifikasi error & ulangi checkout. Jika BERHASIL: Kirim ke server' 
+                    action: 'Jika GAGAL: Tampilkan notifikasi pesan gagal & ulangi checkout. Jika BERHASIL: Proses pesanan di server' 
                 },
             ],
             icon: CreditCard,
@@ -77,16 +81,16 @@ export default function FlowchartModal({ isOpen, onClose }) {
         {
             num: 4,
             title: 'Proses Pesanan di Server',
-            desc: 'Backend Laravel memproses ACID transaction: validasi stok, pencatatan pesanan, pembayaran, detail item, & pemotongan stok aman.',
+            desc: 'Backend Laravel memproses transaksi database aman: cek stok fisik, simpan orders, payments, order_items, & kurangi stok produk.',
             condition: 'Pengecekan Stok & Status COD',
             options: [
                 { 
                     label: 'Cek Stok Fisik', 
-                    action: 'Jika stok kurang -> Tolak transaksi. Jika cukup -> Simpan ke tabel orders & payments' 
+                    action: 'Jika stok tidak cukup -> Tampilkan error stok tidak cukup. Jika cukup -> Simpan ke tabel transaksi (orders)' 
                 },
                 { 
                     label: 'Status Otomatis', 
-                    action: 'Metode COD = Status "pending". Non-COD = Status "paid". Simpan ke order_items & kurangi stok produk' 
+                    action: 'Metode COD = Status "pending". Non-COD = Status "paid". Simpan ke detail_transaksi (order_items) & kurangi stok produk -> Commit transaksi' 
                 },
             ],
             icon: Server,
@@ -100,7 +104,7 @@ export default function FlowchartModal({ isOpen, onClose }) {
             options: [
                 { 
                     label: 'Pesanan Masuk', 
-                    action: 'Tampilkan notifikasi pesanan berhasil & simpan ke Riwayat Pesanan pelanggan' 
+                    action: 'Tampilkan notifikasi pesanan berhasil & simpan di Riwayat Pesanan pelanggan' 
                 },
                 { 
                     label: 'Siklus Pengiriman', 
@@ -210,7 +214,7 @@ export default function FlowchartModal({ isOpen, onClose }) {
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-950/60 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-200">
-            <div className="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-stone-200/90 overflow-hidden my-6 flex flex-col max-h-[92vh]">
+            <div className="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-stone-200/90 overflow-hidden my-6 flex flex-col max-h-[92vh]">
                 
                 {/* Header */}
                 <div className="px-6 py-4.5 border-b border-stone-200/80 bg-stone-50/80 flex items-center justify-between shrink-0">
@@ -224,29 +228,29 @@ export default function FlowchartModal({ isOpen, onClose }) {
                                     Arsitektur Sistem &amp; Skema ERD Toko-Online
                                 </h3>
                                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                    7 Tabel MySQL Aktif
+                                    7 Tabel MySQL &amp; 5 Tahap Flowchart
                                 </span>
                             </div>
                             <p className="text-xs text-stone-500 mt-0.5">
-                                Implementasi alur belanja web &amp; relasi basis data MySQL Laravel
+                                Implementasi alur belanja web &amp; relasi basis data MySQL (100% Bahasa Indonesia)
                             </p>
                         </div>
                     </div>
 
                     <button
                         onClick={onClose}
-                        className="w-9 h-9 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 flex items-center justify-center transition-colors"
+                        className="w-9 h-9 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 flex items-center justify-center transition-colors cursor-pointer"
                         title="Tutup"
                     >
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                {/* Tab Switcher */}
-                <div className="grid grid-cols-2 border-b border-stone-200/80 text-xs font-semibold bg-stone-50/60 shrink-0">
+                {/* Tab Switcher - 3 Pilihan: Flowchart, ERD, dan Gambar Asli */}
+                <div className="grid grid-cols-3 border-b border-stone-200/80 text-xs font-semibold bg-stone-50/60 shrink-0">
                     <button
                         onClick={() => setActiveTab('flowchart')}
-                        className={`py-3 text-center border-b-2 transition-all ${
+                        className={`py-3 text-center border-b-2 transition-all cursor-pointer ${
                             activeTab === 'flowchart'
                                 ? 'border-stone-950 text-stone-950 bg-white font-bold'
                                 : 'border-transparent text-stone-500 hover:text-stone-800'
@@ -256,13 +260,23 @@ export default function FlowchartModal({ isOpen, onClose }) {
                     </button>
                     <button
                         onClick={() => setActiveTab('erd')}
-                        className={`py-3 text-center border-b-2 transition-all ${
+                        className={`py-3 text-center border-b-2 transition-all cursor-pointer ${
                             activeTab === 'erd'
                                 ? 'border-stone-950 text-stone-950 bg-white font-bold'
                                 : 'border-transparent text-stone-500 hover:text-stone-800'
                         }`}
                     >
                         Skema Basis Data (7 Tabel ERD)
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('diagram')}
+                        className={`py-3 text-center border-b-2 transition-all cursor-pointer ${
+                            activeTab === 'diagram'
+                                ? 'border-stone-950 text-stone-950 bg-white font-bold'
+                                : 'border-transparent text-stone-500 hover:text-stone-800'
+                        }`}
+                    >
+                        Gambar Diagram Asli (PNG)
                     </button>
                 </div>
 
@@ -276,7 +290,7 @@ export default function FlowchartModal({ isOpen, onClose }) {
                                 <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                                 <div className="text-xs leading-relaxed">
                                     <span className="font-bold block text-emerald-950">Alur Flowchart Aktif &amp; Terintegrasi:</span>
-                                    Seluruh alur flowchart (Autentikasi &rarr; Katalog &amp; Keranjang &rarr; Checkout &amp; Pembayaran &rarr; Proses Server MySQL &rarr; Hasil Pesanan) telah berjalan secara nyata pada database dan API web ini.
+                                    Seluruh alur belanja (Autentikasi Pengguna &rarr; Katalog dan Keranjang &rarr; Checkout dan Pembayaran &rarr; Proses Pesanan di Server &rarr; Hasil Pesanan) telah berjalan secara nyata pada database dan API web ini.
                                 </div>
                             </div>
 
@@ -389,15 +403,62 @@ export default function FlowchartModal({ isOpen, onClose }) {
                         </div>
                     )}
 
+                    {/* TAB 3: DIAGRAM ASLI (PNG) */}
+                    {activeTab === 'diagram' && (
+                        <div className="space-y-4">
+                            <div className="flex items-center justify-between gap-3 bg-stone-100 p-2 rounded-2xl">
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        onClick={() => setSelectedDiagram('flowchart')}
+                                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                            selectedDiagram === 'flowchart'
+                                                ? 'bg-stone-900 text-white shadow-xs'
+                                                : 'text-stone-600 hover:text-stone-900'
+                                        }`}
+                                    >
+                                        Flowchart Toko-Online (PNG)
+                                    </button>
+                                    <button
+                                        onClick={() => setSelectedDiagram('erd')}
+                                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                            selectedDiagram === 'erd'
+                                                ? 'bg-stone-900 text-white shadow-xs'
+                                                : 'text-stone-600 hover:text-stone-900'
+                                        }`}
+                                    >
+                                        ERD Toko-Online (PNG)
+                                    </button>
+                                </div>
+
+                                <a
+                                    href={selectedDiagram === 'flowchart' ? '/docs/Flowchart Toko-Online.png' : '/docs/ERD Toko-Online.png'}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="px-3 py-1.5 rounded-xl bg-white text-stone-800 border border-stone-200 text-xs font-semibold flex items-center gap-1.5 hover:bg-stone-50 shadow-2xs"
+                                >
+                                    <span>Buka Ukuran Penuh</span>
+                                    <ExternalLink className="w-3.5 h-3.5" />
+                                </a>
+                            </div>
+
+                            <div className="p-4 bg-stone-900 rounded-3xl overflow-auto text-center border border-stone-800 max-h-[60vh]">
+                                <img
+                                    src={selectedDiagram === 'flowchart' ? '/docs/Flowchart Toko-Online.png' : '/docs/ERD Toko-Online.png'}
+                                    alt={selectedDiagram === 'flowchart' ? 'Flowchart Toko-Online' : 'ERD Toko-Online'}
+                                    className="max-w-full h-auto mx-auto rounded-xl shadow-lg"
+                                />
+                            </div>
+                        </div>
+                    )}
 
                 </div>
 
                 {/* Modal Footer */}
                 <div className="px-6 py-3.5 border-t border-stone-200 bg-stone-50 flex items-center justify-between text-xs text-stone-500 shrink-0">
-                    <span className="font-mono text-[11px]">Database: MySQL toko_online (7 Tabel)</span>
+                    <span className="font-mono text-[11px]">Database: MySQL toko_online (7 Tabel Sesuai ERD)</span>
                     <button
                         onClick={onClose}
-                        className="px-4 py-1.5 bg-stone-900 text-white rounded-xl font-bold hover:bg-stone-800 transition-colors text-xs"
+                        className="px-4 py-1.5 bg-stone-900 text-white rounded-xl font-bold hover:bg-stone-800 transition-colors text-xs cursor-pointer"
                     >
                         Tutup
                     </button>

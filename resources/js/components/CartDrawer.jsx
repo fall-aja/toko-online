@@ -125,7 +125,7 @@ export default function CartDrawer({
                                                     <div className="flex flex-wrap items-center gap-1.5 mt-1">
                                                         {item.selectedSize && (
                                                             <span className="px-1.5 py-0.5 rounded-md bg-stone-100 text-stone-700 text-[10px] font-bold border border-stone-200">
-                                                                Size: {item.selectedSize}
+                                                                Ukuran: {item.selectedSize}
                                                             </span>
                                                         )}
                                                         {item.selectedColor && (
@@ -136,7 +136,7 @@ export default function CartDrawer({
                                                                         style={{ backgroundColor: item.selectedColorHex }}
                                                                     />
                                                                 )}
-                                                                {item.selectedColor}
+                                                                Warna: {item.selectedColor}
                                                             </span>
                                                         )}
                                                     </div>
@@ -221,7 +221,7 @@ export default function CartDrawer({
                                     onClick={onProceedCheckout}
                                     className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-colors"
                                 >
-                                    <span>Checkout Pesanan</span>
+                                    <span>Lanjut ke Pembayaran</span>
                                     <ArrowRight className="w-4 h-4" />
                                 </button>
                             </div>

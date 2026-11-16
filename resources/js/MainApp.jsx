@@ -310,6 +310,22 @@ export default function MainApp() {
         }
     };
 
+    // Update order status (Flowchart Tahap 5: shipped & completed)
+    const handleUpdateOrderStatus = async (orderId, newStatus) => {
+        try {
+            const res = await axios.patch(`/api/orders/${orderId}/status`, { status: newStatus });
+            if (res.data && res.data.success) {
+                const updated = res.data.order;
+                setTransactions(prev => prev.map(t => (t.id_transaksi === orderId || t.order_id === orderId) ? updated : t));
+                return { success: true };
+            }
+            return { success: false };
+        } catch (e) {
+            console.error('Error updating order status:', e);
+            return { success: false, message: e.message };
+        }
+    };
+
     // Navbar navigation actions
     const handleNavigate = (key) => {
         if (key === 'new_arrivals') {
@@ -402,6 +418,7 @@ export default function MainApp() {
                                     setActiveNavLink('home');
                                 }}
                                 currentUser={currentUser}
+                                onUpdateOrderStatus={handleUpdateOrderStatus}
                             />
                         )}
                     </>
