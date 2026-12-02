@@ -12,6 +12,7 @@ import FlowchartModal from './components/FlowchartModal';
 import AboutModal from './components/AboutModal';
 import ContactModal from './components/ContactModal';
 import WishlistModal from './components/WishlistModal';
+import ShopHeroBanner from './components/ShopHeroBanner';
 import { Loader2, AlertCircle, ShoppingBag, Database, GitFork } from 'lucide-react';
 
 export default function MainApp() {
@@ -373,8 +374,21 @@ export default function MainApp() {
                 onSwitchUser={handleSwitchUser}
             />
 
+            {/* Top Shop Editorial Banner */}
+            {!isLoading && !errorMessage && activeTab === 'catalog' && (
+                <ShopHeroBanner
+                    categories={categories}
+                    selectedCategory={selectedCategory}
+                    onResetToAll={() => {
+                        setSelectedCategory(null);
+                        setSearchQuery('');
+                        setActiveNavLink('home');
+                    }}
+                />
+            )}
+
             {/* Main Content Area */}
-            <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-12">
+            <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-12">
                 {isLoading ? (
                     <div className="h-96 flex flex-col items-center justify-center text-stone-400">
                         <Loader2 className="w-10 h-10 animate-spin text-stone-900 mb-3" />

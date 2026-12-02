@@ -24,7 +24,10 @@ class ApiController extends Controller
         $userId = session('logged_user_id');
         $user = $userId ? User::find($userId) : null;
 
-        $categories = Category::withCount('products')->get();
+        $categories = Category::withCount([
+            'products',
+            'products as produk_count' => fn ($query) => $query->where('is_active', true),
+        ])->get();
         $products = Product::with('category')->where('is_active', true)->get();
 
         $transactions = [];
@@ -184,7 +187,10 @@ class ApiController extends Controller
      */
     public function getCategories()
     {
-        $categories = Category::withCount('products')->get();
+        $categories = Category::withCount([
+            'products',
+            'products as produk_count' => fn ($query) => $query->where('is_active', true),
+        ])->get();
         return response()->json([
             'success' => true,
             'categories' => $categories,

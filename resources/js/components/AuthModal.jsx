@@ -1,37 +1,33 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-    X, 
-    User, 
-    Mail, 
-    Lock, 
-    Phone, 
-    MapPin, 
-    UserPlus, 
-    LogIn, 
-    LogOut, 
-    Camera, 
-    Save, 
-    CheckCircle2, 
-    AlertCircle, 
-    Loader2, 
-    Image, 
-    Trash2, 
-    ShieldCheck, 
-    Sparkles, 
+import {
+    X,
+    LogOut,
+    Camera,
+    Save,
+    CheckCircle2,
+    AlertCircle,
+    Loader2,
+    Trash2,
     BadgeCheck,
-    RotateCcw
+    Eye,
+    EyeOff
 } from 'lucide-react';
-import { formatDate, getInitials } from '../utils';
+import { getInitials } from '../utils';
 
-// Curated avatar presets for quick selection
+// Preset avatar terkurasi untuk profil pengguna
 const AVATAR_PRESETS = [
-    { label: 'Kurator Seni', url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80' },
-    { label: 'Artisan Nusantara', url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80' },
-    { label: 'Desainer Studio', url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80' },
-    { label: 'Pengrajin Kriya', url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop&q=80' },
+    { label: 'Kurator Gaya', url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80' },
+    { label: 'Desainer Muda', url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80' },
+    { label: 'Penata Busana', url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80' },
+    { label: 'Ilustrator Lokal', url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop&q=80' },
     { label: 'Penata Tekstil', url: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&auto=format&fit=crop&q=80' },
-    { label: 'Kolektor Rupa', url: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&auto=format&fit=crop&q=80' }
+    { label: 'Kolektor Gaya', url: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&auto=format&fit=crop&q=80' }
 ];
+
+const INPUT_CLASS =
+    'w-full min-h-[46px] px-3.5 py-2.5 bg-white border border-[#78716c] rounded-lg text-base sm:text-sm text-stone-900 placeholder:text-stone-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] focus-visible:border-[#204a2c]';
+
+const LABEL_CLASS = 'block text-sm font-semibold text-stone-800 mb-1.5';
 
 export default function AuthModal({
     isOpen,
@@ -44,18 +40,23 @@ export default function AuthModal({
     onUpdateProfile,
     initialMode = 'profile'
 }) {
-    if (!isOpen) return null;
+    const resolveInitialMode = () => {
+        if (currentUser) return 'profile';
+        return initialMode === 'register' ? 'register' : 'login';
+    };
 
-    const [mode, setMode] = useState(currentUser ? initialMode : 'login'); // 'profile', 'login', 'register'
-    
+    const [mode, setMode] = useState(resolveInitialMode);
+
     // Login form state
     const [identifier, setIdentifier] = useState('');
     const [loginPassword, setLoginPassword] = useState('');
-    
+    const [showLoginPassword, setShowLoginPassword] = useState(false);
+
     // Register form states
     const [regUsername, setRegUsername] = useState('');
     const [regEmail, setRegEmail] = useState('');
     const [regPassword, setRegPassword] = useState('');
+    const [showRegPassword, setShowRegPassword] = useState(false);
     const [regNamaLengkap, setRegNamaLengkap] = useState('');
     const [regNoHp, setRegNoHp] = useState('');
     const [regAlamat, setRegAlamat] = useState('');
@@ -71,11 +72,44 @@ export default function AuthModal({
     const [isAvatarPickerOpen, setIsAvatarPickerOpen] = useState(false);
 
     const [loading, setLoading] = useState(false);
-    const [statusMessage, setStatusMessage] = useState(null); // { type: 'error' | 'success', text: string }
+    const [statusMessage, setStatusMessage] = useState(null);
 
     const fileInputRef = useRef(null);
+    const identifierInputRef = useRef(null);
 
-    // Sync profile fields with currentUser when opened or changed
+    // Sinkronkan mode aktif saat modal dibuka atau status user berubah
+    useEffect(() => {
+        if (isOpen) {
+            setStatusMessage(null);
+            setShowLoginPassword(false);
+            setShowRegPassword(false);
+            setMode(currentUser ? 'profile' : (initialMode === 'register' ? 'register' : 'login'));
+        }
+    }, [isOpen, initialMode, currentUser]);
+
+    // Fokuskan field pertama saat membuka form login untuk kemudahan keyboard
+    useEffect(() => {
+        if (isOpen && !currentUser && mode === 'login') {
+            const timer = setTimeout(() => {
+                identifierInputRef.current?.focus();
+            }, 60);
+            return () => clearTimeout(timer);
+        }
+    }, [isOpen, currentUser, mode]);
+
+    // Tutup modal dengan tombol Escape (R-32)
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                onClose();
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isOpen, onClose]);
+
+    // Sinkronkan biodata profil saat currentUser berubah
     useEffect(() => {
         if (currentUser) {
             setEditNama(currentUser.nama_lengkap || '');
@@ -88,7 +122,8 @@ export default function AuthModal({
         }
     }, [currentUser, isOpen]);
 
-    // Handle Login Submit
+    if (!isOpen) return null;
+
     const handleLoginSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
@@ -100,18 +135,20 @@ export default function AuthModal({
                 setTimeout(() => {
                     setMode('profile');
                     setStatusMessage(null);
-                }, 800);
+                }, 700);
             } else {
                 setStatusMessage({ type: 'error', text: res.message || 'Username/email atau password salah.' });
             }
         } catch (err) {
-            setStatusMessage({ type: 'error', text: err.response?.data?.message || err.message || 'Terjadi kesalahan sistem.' });
+            setStatusMessage({
+                type: 'error',
+                text: err.response?.data?.message || err.message || 'Terjadi kesalahan saat masuk.'
+            });
         } finally {
             setLoading(false);
         }
     };
 
-    // Handle Register Submit
     const handleRegisterSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
@@ -131,18 +168,20 @@ export default function AuthModal({
                 setTimeout(() => {
                     setMode('profile');
                     setStatusMessage(null);
-                }, 800);
+                }, 700);
             } else {
                 setStatusMessage({ type: 'error', text: res.message || 'Registrasi gagal.' });
             }
         } catch (err) {
-            setStatusMessage({ type: 'error', text: err.response?.data?.message || err.message || 'Terjadi kesalahan registrasi.' });
+            setStatusMessage({
+                type: 'error',
+                text: err.response?.data?.message || err.message || 'Terjadi kesalahan registrasi.'
+            });
         } finally {
             setLoading(false);
         }
     };
 
-    // Handle Profile Save
     const handleProfileSubmit = async (e) => {
         e.preventDefault();
         if (!onUpdateProfile) return;
@@ -173,13 +212,15 @@ export default function AuthModal({
                 setStatusMessage({ type: 'error', text: res.message || 'Gagal menyimpan profil.' });
             }
         } catch (err) {
-            setStatusMessage({ type: 'error', text: err.response?.data?.message || err.message || 'Gagal menyimpan perubahan.' });
+            setStatusMessage({
+                type: 'error',
+                text: err.response?.data?.message || err.message || 'Gagal menyimpan perubahan.'
+            });
         } finally {
             setLoading(false);
         }
     };
 
-    // Handle Photo File Upload
     const handleFileUpload = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -205,599 +246,651 @@ export default function AuthModal({
         setLoading(false);
     };
 
+    const handleFillDemoAccount = (demoUsername) => {
+        setIdentifier(demoUsername);
+        setLoginPassword('password123');
+        setStatusMessage(null);
+    };
+
+    const headerTitle = currentUser
+        ? 'Profil Akun RupaKala'
+        : mode === 'register'
+        ? 'Buat Akun Baru'
+        : 'Masuk ke Akun Anda';
+
+    const headerSubtitle = currentUser
+        ? 'Kelola biodata, foto profil, dan alamat pengiriman Anda.'
+        : mode === 'register'
+        ? 'Simpan ukuran favorit, wishlist, dan lacak pesanan pakaian.'
+        : 'Akses keranjang tersimpan, wishlist, dan riwayat pesanan.';
+
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-950/60 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-200">
-            <div className="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-stone-200/90 overflow-hidden my-6 flex flex-col max-h-[92vh]">
-                
-                {/* Header (Tokopedia / Shopee Web Style) */}
-                <div className="px-6 py-4.5 border-b border-stone-200/80 bg-stone-50/80 flex items-center justify-between shrink-0">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-2xl bg-stone-900 text-stone-50 flex items-center justify-center shadow-2xs">
-                            <User className="w-5 h-5" />
-                        </div>
-                        <div>
-                            <h3 className="text-base font-bold text-stone-900 tracking-tight">
-                                {mode === 'profile' ? 'Profil Pengguna RupaKala' : mode === 'login' ? 'Masuk ke Akun Anda' : 'Daftar Akun Baru'}
-                            </h3>
-                            <p className="text-xs text-stone-500 mt-0.5">
-                                {mode === 'profile' 
-                                    ? 'Kelola informasi identitas, foto profil, dan alamat pengiriman' 
-                                    : 'Akses keranjang tersimpan, wishlist, dan pelacakan pesanan'}
+        <div
+            className="fixed inset-0 z-50 overflow-y-auto bg-stone-950/60 backdrop-blur-sm"
+            onClick={(e) => {
+                if (e.target === e.currentTarget && !loading) {
+                    onClose();
+                }
+            }}
+        >
+            <div className="min-h-full flex items-start sm:items-center justify-center px-4 py-8 sm:py-12">
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="auth-modal-title"
+                    className={`bg-white rounded-2xl w-full shadow-2xl border border-stone-300 overflow-hidden ${
+                        currentUser ? 'max-w-xl' : 'max-w-[440px]'
+                    }`}
+                >
+                    {/* Header Modal dengan ruang atas lega */}
+                    <div className="px-6 sm:px-8 pt-7 pb-5 bg-[#faf9f6] border-b border-stone-200 flex items-start justify-between gap-4">
+                        <div className="min-w-0">
+                            <span className="font-editorial text-xl text-[#204a2c] tracking-tight block leading-none mb-2">
+                                RupaKala
+                            </span>
+                            <h2
+                                id="auth-modal-title"
+                                className="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight leading-snug"
+                            >
+                                {headerTitle}
+                            </h2>
+                            <p className="text-sm text-stone-600 mt-1 leading-relaxed">
+                                {headerSubtitle}
                             </p>
                         </div>
+
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            disabled={loading}
+                            aria-label="Tutup jendela akun"
+                            className="w-11 h-11 -mr-2 -mt-1 shrink-0 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-200/70 flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
+                            title="Tutup (Esc)"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
                     </div>
 
-                    <button
-                        onClick={onClose}
-                        className="w-9 h-9 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 flex items-center justify-center transition-colors"
-                        title="Tutup"
-                    >
-                        <X className="w-5 h-5" />
-                    </button>
-                </div>
-
-                {/* Sub-nav Tabs */}
-                <div className="grid grid-cols-3 border-b border-stone-200/80 text-xs font-semibold bg-stone-50/60 shrink-0">
-                    <button
-                        onClick={() => { setMode('profile'); setStatusMessage(null); }}
-                        className={`py-3 text-center border-b-2 transition-all ${
-                            mode === 'profile'
-                                ? 'border-stone-950 text-stone-950 bg-white font-bold'
-                                : 'border-transparent text-stone-500 hover:text-stone-800'
-                        }`}
-                    >
-                        Profil Saya
-                    </button>
-                    <button
-                        onClick={() => { setMode('login'); setStatusMessage(null); }}
-                        className={`py-3 text-center border-b-2 transition-all ${
-                            mode === 'login'
-                                ? 'border-stone-950 text-stone-950 bg-white font-bold'
-                                : 'border-transparent text-stone-500 hover:text-stone-800'
-                        }`}
-                    >
-                        Masuk (Login)
-                    </button>
-                    <button
-                        onClick={() => { setMode('register'); setStatusMessage(null); }}
-                        className={`py-3 text-center border-b-2 transition-all ${
-                            mode === 'register'
-                                ? 'border-stone-950 text-stone-950 bg-white font-bold'
-                                : 'border-transparent text-stone-500 hover:text-stone-800'
-                        }`}
-                    >
-                        Daftar Baru
-                    </button>
-                </div>
-
-                {/* Content Body */}
-                <div className="p-6 overflow-y-auto flex-1 space-y-5">
-                    
-                    {/* Status Feedback Toast */}
-                    {statusMessage && (
-                        <div className={`p-3 rounded-2xl text-xs flex items-center gap-2.5 animate-in fade-in ${
-                            statusMessage.type === 'success'
-                                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                                : 'bg-rose-50 text-rose-800 border border-rose-200'
-                        }`}>
-                            {statusMessage.type === 'success' ? (
-                                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                            ) : (
-                                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                            )}
-                            <span className="font-medium">{statusMessage.text}</span>
+                    {/* Tab Switcher saat belum login */}
+                    {!currentUser && (
+                        <div
+                            role="tablist"
+                            aria-label="Pilihan autentikasi"
+                            className="grid grid-cols-2 px-6 sm:px-8 bg-[#faf9f6] border-b border-stone-200 gap-6"
+                        >
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={mode === 'login'}
+                                onClick={() => {
+                                    setMode('login');
+                                    setStatusMessage(null);
+                                }}
+                                className={`min-h-[44px] py-3 text-sm font-semibold border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] ${
+                                    mode === 'login'
+                                        ? 'border-[#204a2c] text-stone-900'
+                                        : 'border-transparent text-stone-600 hover:text-stone-900'
+                                }`}
+                            >
+                                Masuk
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={mode === 'register'}
+                                onClick={() => {
+                                    setMode('register');
+                                    setStatusMessage(null);
+                                }}
+                                className={`min-h-[44px] py-3 text-sm font-semibold border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] ${
+                                    mode === 'register'
+                                        ? 'border-[#204a2c] text-stone-900'
+                                        : 'border-transparent text-stone-600 hover:text-stone-900'
+                                }`}
+                            >
+                                Daftar Akun
+                            </button>
                         </div>
                     )}
 
-                    {/* MODE 1: Profile View & Edit */}
-                    {mode === 'profile' && (
-                        <div className="space-y-6">
-                            {!currentUser ? (
-                                <div className="text-center py-10">
-                                    <User className="w-12 h-12 mx-auto text-stone-300 mb-2 stroke-1" />
-                                    <h4 className="font-bold text-sm text-stone-800">Anda Belum Masuk</h4>
-                                    <p className="text-xs text-stone-500 mt-1 max-w-xs mx-auto">
-                                        Silakan masuk atau daftar akun untuk melihat dan mengubah profil Anda.
-                                    </p>
-                                    <button
-                                        onClick={() => setMode('login')}
-                                        className="mt-4 px-5 py-2 bg-stone-900 text-white rounded-xl text-xs font-bold hover:bg-stone-800 transition-colors"
-                                    >
-                                        Masuk ke Akun
-                                    </button>
-                                </div>
-                            ) : (
-                                <form onSubmit={handleProfileSubmit} className="space-y-5">
-                                    
-                                    {/* 1. Avatar Photo Box (Tokopedia/Shopee Profile Photo) */}
-                                    <div className="p-4 sm:p-5 rounded-2xl bg-stone-50 border border-stone-200/90 flex flex-col sm:flex-row items-center gap-4.5">
-                                        
-                                        {/* Avatar Thumbnail with Camera Action */}
-                                        <div className="relative group shrink-0">
-                                            <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-full overflow-hidden bg-stone-200 border-2 border-white shadow-md flex items-center justify-center">
-                                                {editFoto ? (
-                                                    <img
-                                                        src={editFoto}
-                                                        alt={currentUser.nama_lengkap}
-                                                        className="w-full h-full object-cover"
-                                                    />
-                                                ) : (
-                                                    <span className="text-2xl font-bold text-stone-800 tracking-wider">
-                                                        {getInitials(currentUser.nama_lengkap)}
-                                                    </span>
-                                                )}
-                                            </div>
+                    {/* Body */}
+                    <div className="px-6 sm:px-8 py-6 sm:py-7 space-y-5 bg-white">
+                        {/* Status Feedback */}
+                        {statusMessage && (
+                            <div
+                                role={statusMessage.type === 'error' ? 'alert' : 'status'}
+                                className={`p-3.5 rounded-lg text-sm flex items-start gap-2.5 border ${
+                                    statusMessage.type === 'success'
+                                        ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                        : 'bg-rose-50 text-rose-800 border-rose-300'
+                                }`}
+                            >
+                                {statusMessage.type === 'success' ? (
+                                    <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+                                ) : (
+                                    <AlertCircle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
+                                )}
+                                <span className="font-medium leading-snug">{statusMessage.text}</span>
+                            </div>
+                        )}
 
-                                            {/* Camera change button overlay */}
-                                            <button
-                                                type="button"
-                                                onClick={() => setIsAvatarPickerOpen(!isAvatarPickerOpen)}
-                                                className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-stone-900 text-white hover:bg-stone-800 flex items-center justify-center shadow-md transition-transform hover:scale-110"
-                                                title="Ganti Foto Profil"
-                                            >
-                                                <Camera className="w-3.5 h-3.5" />
-                                            </button>
-                                        </div>
-
-                                        {/* Avatar Actions & Info */}
-                                        <div className="min-w-0 flex-1 text-center sm:text-left">
-                                            <div className="flex items-center justify-center sm:justify-start gap-1.5">
-                                                <h4 className="font-extrabold text-base text-stone-950 truncate">
-                                                    {currentUser.nama_lengkap}
-                                                </h4>
-                                                <BadgeCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                                            </div>
-
-                                            <p className="text-xs text-stone-500 font-mono mt-0.5">
-                                                @{currentUser.username} &bull; ID #{currentUser.id_user}
-                                            </p>
-
-                                            {/* Photo action buttons */}
-                                            <div className="flex items-center justify-center sm:justify-start gap-2 mt-2.5">
-                                                <input
-                                                    type="file"
-                                                    ref={fileInputRef}
-                                                    accept="image/*"
-                                                    onChange={handleFileUpload}
-                                                    className="hidden"
+                        {/* MODE 1: Profile View & Edit (saat sudah login) */}
+                        {currentUser && (
+                            <form onSubmit={handleProfileSubmit} className="space-y-5">
+                                {/* Avatar Photo Box */}
+                                <div className="p-4 sm:p-5 rounded-xl bg-[#faf9f6] border border-stone-300 flex flex-col sm:flex-row items-center gap-4">
+                                    <div className="relative shrink-0">
+                                        <div className="w-20 h-20 rounded-full overflow-hidden bg-stone-200 border-2 border-white shadow flex items-center justify-center">
+                                            {editFoto ? (
+                                                <img
+                                                    src={editFoto}
+                                                    alt={currentUser.nama_lengkap}
+                                                    className="w-full h-full object-cover"
                                                 />
-                                                <button
-                                                    type="button"
-                                                    onClick={() => fileInputRef.current?.click()}
-                                                    className="px-3 py-1.5 rounded-lg bg-white border border-stone-200 text-stone-800 hover:bg-stone-100 font-semibold text-xs transition-colors shadow-2xs"
-                                                >
-                                                    Pilih Foto Komputer
-                                                </button>
-
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setIsAvatarPickerOpen(!isAvatarPickerOpen)}
-                                                    className="px-3 py-1.5 rounded-lg bg-white border border-stone-200 text-stone-800 hover:bg-stone-100 font-semibold text-xs transition-colors shadow-2xs"
-                                                >
-                                                    Koleksi Avatar
-                                                </button>
-
-                                                {editFoto && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setEditFoto('')}
-                                                        className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                                                        title="Hapus Foto"
-                                                    >
-                                                        <Trash2 className="w-3.5 h-3.5" />
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Preset Avatar Selection Grid */}
-                                    {isAvatarPickerOpen && (
-                                        <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2.5 animate-in fade-in">
-                                            <div className="flex items-center justify-between text-xs">
-                                                <span className="font-bold text-stone-900">
-                                                    Pilih Avatar Ilustrasi / Kurator:
-                                                </span>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setIsAvatarPickerOpen(false)}
-                                                    className="text-stone-400 hover:text-stone-700 text-xs"
-                                                >
-                                                    Tutup
-                                                </button>
-                                            </div>
-
-                                            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-1">
-                                                {AVATAR_PRESETS.map((p, idx) => (
-                                                    <button
-                                                        key={idx}
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setEditFoto(p.url);
-                                                            setIsAvatarPickerOpen(false);
-                                                        }}
-                                                        className="group flex flex-col items-center gap-1 focus:outline-none"
-                                                    >
-                                                        <div className={`w-12 h-12 rounded-full overflow-hidden border-2 transition-all ${
-                                                            editFoto === p.url
-                                                                ? 'border-stone-900 ring-2 ring-stone-900/30 scale-105'
-                                                                : 'border-white hover:border-stone-400'
-                                                        }`}>
-                                                            <img src={p.url} alt={p.label} className="w-full h-full object-cover" />
-                                                        </div>
-                                                        <span className="text-[10px] text-stone-500 group-hover:text-stone-900 truncate w-full text-center">
-                                                            {p.label}
-                                                        </span>
-                                                    </button>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* 2. Personal Information Fields (Nama, Username, Email, No HP, Alamat) */}
-                                    <div className="space-y-3.5 text-xs">
-                                        <div className="flex items-center justify-between border-b border-stone-100 pb-1.5">
-                                            <span className="font-bold text-xs uppercase tracking-wider text-stone-400">
-                                                Biodata Diri Pengguna
-                                            </span>
-                                            <span className="text-[10px] text-stone-400">
-                                                Tersimpan di tabel MySQL user
-                                            </span>
-                                        </div>
-
-                                        {/* Nama Lengkap */}
-                                        <div>
-                                            <label className="font-semibold text-stone-700 block mb-1">
-                                                Nama Lengkap <span className="text-rose-500">*</span>
-                                            </label>
-                                            <input
-                                                type="text"
-                                                required
-                                                value={editNama}
-                                                onChange={(e) => setEditNama(e.target.value)}
-                                                placeholder="Nama lengkap Anda..."
-                                                className="w-full px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-900 text-stone-900 font-medium"
-                                            />
-                                        </div>
-
-                                        {/* Grid: Username & Email */}
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                            <div>
-                                                <label className="font-semibold text-stone-700 block mb-1">
-                                                    Username <span className="text-rose-500">*</span>
-                                                </label>
-                                                <div className="relative">
-                                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 font-mono text-xs">@</span>
-                                                    <input
-                                                        type="text"
-                                                        required
-                                                        value={editUsername}
-                                                        onChange={(e) => setEditUsername(e.target.value)}
-                                                        placeholder="username"
-                                                        className="w-full pl-7 pr-3 py-2 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-900 text-stone-900 font-mono text-xs"
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            <div>
-                                                <label className="font-semibold text-stone-700 block mb-1">
-                                                    Alamat Email <span className="text-rose-500">*</span>
-                                                </label>
-                                                <input
-                                                    type="email"
-                                                    required
-                                                    value={editEmail}
-                                                    onChange={(e) => setEditEmail(e.target.value)}
-                                                    placeholder="nama@email.com"
-                                                    className="w-full px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-900 text-stone-900 text-xs"
-                                                />
-                                            </div>
-                                        </div>
-
-                                        {/* Nomor HP / WhatsApp */}
-                                        <div>
-                                            <label className="font-semibold text-stone-700 block mb-1">
-                                                Nomor Telepon / WhatsApp
-                                            </label>
-                                            <input
-                                                type="tel"
-                                                value={editNoHp}
-                                                onChange={(e) => setEditNoHp(e.target.value)}
-                                                placeholder="081234567890"
-                                                className="w-full px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-900 text-stone-900 text-xs font-mono"
-                                            />
-                                        </div>
-
-                                        {/* Alamat Pengiriman */}
-                                        <div>
-                                            <label className="font-semibold text-stone-700 block mb-1">
-                                                Alamat Pengiriman Utama
-                                            </label>
-                                            <textarea
-                                                rows="2"
-                                                value={editAlamat}
-                                                onChange={(e) => setEditAlamat(e.target.value)}
-                                                placeholder="Nama jalan, nomor rumah, RT/RW, kecamatan, kota, kode pos..."
-                                                className="w-full px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-900 text-stone-900 text-xs resize-none"
-                                            />
-                                        </div>
-
-                                        {/* Ganti Password (Opsional) */}
-                                        <div>
-                                            <label className="font-semibold text-stone-700 block mb-1">
-                                                Ganti Password <span className="text-stone-400 font-normal">(Kosongkan jika tidak ingin diubah)</span>
-                                            </label>
-                                            <input
-                                                type="password"
-                                                value={editPassword}
-                                                onChange={(e) => setEditPassword(e.target.value)}
-                                                placeholder="Minimal 6 karakter"
-                                                className="w-full px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-900 text-stone-900 text-xs"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {/* Action Buttons: Simpan Perubahan */}
-                                    <div className="pt-2 flex items-center gap-3">
-                                        <button
-                                            type="submit"
-                                            disabled={loading}
-                                            className="flex-1 py-2.5 px-4 bg-stone-900 hover:bg-stone-800 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm disabled:opacity-50"
-                                        >
-                                            {loading ? (
-                                                <Loader2 className="w-4 h-4 animate-spin" />
                                             ) : (
-                                                <Save className="w-4 h-4" />
+                                                <span className="text-2xl font-bold text-stone-800 tracking-wider">
+                                                    {getInitials(currentUser.nama_lengkap)}
+                                                </span>
                                             )}
-                                            <span>Simpan Perubahan Profil</span>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsAvatarPickerOpen(!isAvatarPickerOpen)}
+                                            className="absolute -bottom-2 -right-2 w-11 h-11 rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
+                                            title="Ganti Foto Profil"
+                                            aria-label="Ganti foto profil"
+                                        >
+                                            <span className="w-8 h-8 rounded-full bg-stone-900 text-white hover:bg-stone-800 flex items-center justify-center shadow transition-colors">
+                                                <Camera className="w-4 h-4" />
+                                            </span>
                                         </button>
                                     </div>
 
-                                    {/* Demo Account Switcher (Practical for testing) */}
-                                    <div className="pt-3 border-t border-stone-100">
-                                        <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400 block mb-2">
-                                            Ganti Akun Demo Pengujian:
-                                        </span>
-                                        <div className="grid grid-cols-2 gap-2 text-xs">
+                                    <div className="min-w-0 flex-1 text-center sm:text-left">
+                                        <div className="flex items-center justify-center sm:justify-start gap-1.5">
+                                            <h3 className="font-bold text-base text-stone-900 truncate">
+                                                {currentUser.nama_lengkap}
+                                            </h3>
+                                            <BadgeCheck className="w-4 h-4 text-[#204a2c] shrink-0" />
+                                        </div>
+
+                                        <p className="text-xs text-stone-600 font-mono mt-0.5">
+                                            @{currentUser.username} &bull; ID #{currentUser.id_user}
+                                        </p>
+
+                                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-3">
+                                            <input
+                                                type="file"
+                                                ref={fileInputRef}
+                                                accept="image/*"
+                                                onChange={handleFileUpload}
+                                                className="hidden"
+                                            />
                                             <button
                                                 type="button"
-                                                onClick={() => handleSwitch(1)}
-                                                disabled={loading}
-                                                className={`p-2.5 rounded-xl border text-left transition-all ${
-                                                    currentUser?.id_user === 1
-                                                        ? 'bg-stone-900 text-white font-bold border-stone-900 shadow-2xs'
-                                                        : 'bg-stone-50 border-stone-200 hover:bg-stone-100 text-stone-700'
-                                                }`}
+                                                onClick={() => fileInputRef.current?.click()}
+                                                className="min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#78716c] text-stone-800 hover:bg-stone-100 font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
                                             >
-                                                <div className="font-bold">Budi Pratama</div>
-                                                <div className={`text-[10px] ${currentUser?.id_user === 1 ? 'text-stone-300' : 'text-stone-500'}`}>
-                                                    @peserta_demo
-                                                </div>
+                                                Pilih Foto Komputer
                                             </button>
+
                                             <button
                                                 type="button"
-                                                onClick={() => handleSwitch(2)}
-                                                disabled={loading}
-                                                className={`p-2.5 rounded-xl border text-left transition-all ${
-                                                    currentUser?.id_user === 2
-                                                        ? 'bg-stone-900 text-white font-bold border-stone-900 shadow-2xs'
-                                                        : 'bg-stone-50 border-stone-200 hover:bg-stone-100 text-stone-700'
-                                                }`}
+                                                onClick={() => setIsAvatarPickerOpen(!isAvatarPickerOpen)}
+                                                className="min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#78716c] text-stone-800 hover:bg-stone-100 font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
                                             >
-                                                <div className="font-bold">Siti Rahmawati</div>
-                                                <div className={`text-[10px] ${currentUser?.id_user === 2 ? 'text-stone-300' : 'text-stone-500'}`}>
-                                                    @siti_rahma
-                                                </div>
+                                                Koleksi Avatar
                                             </button>
+
+                                            {editFoto && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setEditFoto('')}
+                                                    className="w-11 h-11 rounded-lg text-stone-600 hover:text-rose-700 hover:bg-rose-50 flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
+                                                    title="Hapus Foto"
+                                                    aria-label="Hapus foto profil"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {isAvatarPickerOpen && (
+                                    <div className="p-4 rounded-xl bg-[#faf9f6] border border-stone-300 space-y-3">
+                                        <div className="flex items-center justify-between text-xs">
+                                            <span className="font-bold text-stone-900">Pilih Avatar Profil:</span>
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsAvatarPickerOpen(false)}
+                                                className="min-h-[36px] px-2 text-stone-700 hover:text-stone-900 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] rounded"
+                                            >
+                                                Tutup
+                                            </button>
+                                        </div>
+
+                                        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                                            {AVATAR_PRESETS.map((p, idx) => (
+                                                <button
+                                                    key={idx}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setEditFoto(p.url);
+                                                        setIsAvatarPickerOpen(false);
+                                                    }}
+                                                    className="group flex flex-col items-center gap-1 p-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
+                                                >
+                                                    <div
+                                                        className={`w-12 h-12 rounded-full overflow-hidden border-2 transition-all ${
+                                                            editFoto === p.url
+                                                                ? 'border-[#204a2c] ring-2 ring-[#204a2c]/30'
+                                                                : 'border-white group-hover:border-stone-500'
+                                                        }`}
+                                                    >
+                                                        <img src={p.url} alt={p.label} className="w-full h-full object-cover" />
+                                                    </div>
+                                                    <span className="text-[11px] text-stone-600 group-hover:text-stone-900 truncate w-full text-center">
+                                                        {p.label}
+                                                    </span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Biodata */}
+                                <div className="space-y-4">
+                                    <div>
+                                        <label htmlFor="profile-nama" className={LABEL_CLASS}>
+                                            Nama Lengkap <span className="text-rose-700">*</span>
+                                        </label>
+                                        <input
+                                            id="profile-nama"
+                                            type="text"
+                                            required
+                                            value={editNama}
+                                            onChange={(e) => setEditNama(e.target.value)}
+                                            placeholder="Nama lengkap Anda"
+                                            className={INPUT_CLASS}
+                                        />
+                                    </div>
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                        <div>
+                                            <label htmlFor="profile-username" className={LABEL_CLASS}>
+                                                Username <span className="text-rose-700">*</span>
+                                            </label>
+                                            <input
+                                                id="profile-username"
+                                                type="text"
+                                                required
+                                                value={editUsername}
+                                                onChange={(e) => setEditUsername(e.target.value)}
+                                                placeholder="username"
+                                                className={`${INPUT_CLASS} font-mono`}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label htmlFor="profile-email" className={LABEL_CLASS}>
+                                                Alamat Email <span className="text-rose-700">*</span>
+                                            </label>
+                                            <input
+                                                id="profile-email"
+                                                type="email"
+                                                required
+                                                value={editEmail}
+                                                onChange={(e) => setEditEmail(e.target.value)}
+                                                placeholder="nama@email.com"
+                                                className={INPUT_CLASS}
+                                            />
                                         </div>
                                     </div>
 
-                                    {/* Logout Action */}
-                                    {onLogout && (
-                                        <div className="pt-2">
-                                            <button
-                                                type="button"
-                                                onClick={async () => {
-                                                    await onLogout();
-                                                    onClose();
-                                                }}
-                                                className="w-full py-2.5 px-4 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
-                                            >
-                                                <LogOut className="w-3.5 h-3.5" />
-                                                <span>Keluar dari Akun (Logout)</span>
-                                            </button>
-                                        </div>
-                                    )}
-                                </form>
-                            )}
-                        </div>
-                    )}
+                                    <div>
+                                        <label htmlFor="profile-hp" className={LABEL_CLASS}>
+                                            Nomor Telepon / WhatsApp
+                                        </label>
+                                        <input
+                                            id="profile-hp"
+                                            type="tel"
+                                            value={editNoHp}
+                                            onChange={(e) => setEditNoHp(e.target.value)}
+                                            placeholder="081234567890"
+                                            className={`${INPUT_CLASS} font-mono`}
+                                        />
+                                    </div>
 
-                    {/* MODE 2: Login Form */}
-                    {mode === 'login' && (
-                        <form onSubmit={handleLoginSubmit} className="space-y-4 text-xs">
-                            <div className="bg-stone-50 border border-stone-200 p-3 rounded-2xl text-stone-800 text-xs flex items-center gap-2.5">
-                                <LogIn className="w-4 h-4 text-stone-600 shrink-0" />
-                                <div>
-                                    <span className="font-bold block">Masuk ke RupaKala</span>
-                                    <span className="text-[11px] text-stone-500">Gunakan akun demo atau akun yang sudah Anda daftarkan.</span>
+                                    <div>
+                                        <label htmlFor="profile-alamat" className={LABEL_CLASS}>
+                                            Alamat Pengiriman Utama
+                                        </label>
+                                        <textarea
+                                            id="profile-alamat"
+                                            rows="2"
+                                            value={editAlamat}
+                                            onChange={(e) => setEditAlamat(e.target.value)}
+                                            placeholder="Nama jalan, nomor rumah, kecamatan, kota, kode pos"
+                                            className={`${INPUT_CLASS} min-h-[76px] resize-none`}
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label htmlFor="profile-password" className={LABEL_CLASS}>
+                                            Ganti Password{' '}
+                                            <span className="text-stone-600 font-normal text-xs">
+                                                (Kosongkan jika tidak diubah)
+                                            </span>
+                                        </label>
+                                        <input
+                                            id="profile-password"
+                                            type="password"
+                                            value={editPassword}
+                                            onChange={(e) => setEditPassword(e.target.value)}
+                                            placeholder="Minimal 6 karakter"
+                                            className={INPUT_CLASS}
+                                        />
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div>
-                                <label className="font-semibold text-stone-700 block mb-1">
-                                    Username atau Alamat Email
-                                </label>
-                                <div className="relative">
-                                    <User className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                <button
+                                    type="submit"
+                                    disabled={loading}
+                                    className="w-full min-h-[46px] py-3 px-5 bg-[#204a2c] hover:bg-[#15351e] text-white text-sm font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors shadow-sm disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] focus-visible:ring-offset-2"
+                                >
+                                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                                    <span>Simpan Perubahan Profil</span>
+                                </button>
+
+                                {/* Demo Switcher */}
+                                <div className="pt-4 border-t border-stone-200">
+                                    <span className="text-xs font-semibold text-stone-600 block mb-2.5">
+                                        Ganti Akun Demo Pengujian:
+                                    </span>
+                                    <div className="grid grid-cols-2 gap-2.5 text-xs">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleSwitch(1)}
+                                            disabled={loading}
+                                            className={`min-h-[44px] p-2.5 rounded-lg border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] ${
+                                                currentUser?.id_user === 1
+                                                    ? 'bg-stone-900 text-white border-stone-900'
+                                                    : 'bg-[#faf9f6] border-[#78716c] hover:bg-stone-100 text-stone-800'
+                                            }`}
+                                        >
+                                            <div className="font-bold">Budi Pratama</div>
+                                            <div className={`text-[11px] ${currentUser?.id_user === 1 ? 'text-stone-300' : 'text-stone-600'}`}>
+                                                @peserta_demo
+                                            </div>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleSwitch(2)}
+                                            disabled={loading}
+                                            className={`min-h-[44px] p-2.5 rounded-lg border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] ${
+                                                currentUser?.id_user === 2
+                                                    ? 'bg-stone-900 text-white border-stone-900'
+                                                    : 'bg-[#faf9f6] border-[#78716c] hover:bg-stone-100 text-stone-800'
+                                            }`}
+                                        >
+                                            <div className="font-bold">Siti Rahmawati</div>
+                                            <div className={`text-[11px] ${currentUser?.id_user === 2 ? 'text-stone-300' : 'text-stone-600'}`}>
+                                                @siti_rahma
+                                            </div>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {onLogout && (
+                                    <button
+                                        type="button"
+                                        onClick={async () => {
+                                            await onLogout();
+                                            onClose();
+                                        }}
+                                        className="w-full min-h-[44px] py-2.5 px-4 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 font-semibold text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
+                                    >
+                                        <LogOut className="w-4 h-4" />
+                                        <span>Keluar dari Akun</span>
+                                    </button>
+                                )}
+                            </form>
+                        )}
+
+                        {/* MODE 2: Login Form */}
+                        {!currentUser && mode === 'login' && (
+                            <form onSubmit={handleLoginSubmit} className="space-y-5">
+                                <div>
+                                    <label htmlFor="login-identifier" className={LABEL_CLASS}>
+                                        Username atau Alamat Email
+                                    </label>
                                     <input
+                                        ref={identifierInputRef}
+                                        id="login-identifier"
                                         type="text"
                                         required
-                                        placeholder="peserta_demo atau email@anda.com"
+                                        autoComplete="username"
+                                        placeholder="nama@email.com"
                                         value={identifier}
                                         onChange={(e) => setIdentifier(e.target.value)}
-                                        className="w-full pl-9 pr-3 py-2 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-900 text-stone-900 text-xs"
+                                        className={INPUT_CLASS}
                                     />
                                 </div>
-                            </div>
 
-                            <div>
-                                <label className="font-semibold text-stone-700 block mb-1">
-                                    Kata Sandi (Password)
-                                </label>
-                                <div className="relative">
-                                    <Lock className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                                    <input
-                                        type="password"
-                                        required
-                                        placeholder="Ketik password Anda (demo: password123)"
-                                        value={loginPassword}
-                                        onChange={(e) => setLoginPassword(e.target.value)}
-                                        className="w-full pl-9 pr-3 py-2 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-900 text-stone-900 text-xs"
-                                    />
+                                <div>
+                                    <label htmlFor="login-password" className={LABEL_CLASS}>
+                                        Kata Sandi
+                                    </label>
+                                    <div className="relative">
+                                        <input
+                                            id="login-password"
+                                            type={showLoginPassword ? 'text' : 'password'}
+                                            required
+                                            autoComplete="current-password"
+                                            placeholder="Masukkan kata sandi"
+                                            value={loginPassword}
+                                            onChange={(e) => setLoginPassword(e.target.value)}
+                                            className={`${INPUT_CLASS} pr-12`}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowLoginPassword((prev) => !prev)}
+                                            aria-label={showLoginPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                                            className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
+                                        >
+                                            {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
 
-                            <button
-                                type="submit"
-                                disabled={loading}
-                                className="w-full py-2.5 px-4 bg-stone-900 hover:bg-stone-800 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm disabled:opacity-50"
-                            >
-                                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
-                                <span>Masuk ke Akun</span>
-                            </button>
-
-                            <div className="text-center pt-2 text-stone-500 text-xs">
-                                Belum memiliki akun?{' '}
                                 <button
-                                    type="button"
-                                    onClick={() => setMode('register')}
-                                    className="font-bold text-stone-900 underline"
+                                    type="submit"
+                                    disabled={loading}
+                                    className="w-full min-h-[46px] py-3 px-5 bg-[#204a2c] hover:bg-[#15351e] text-white font-semibold text-sm rounded-lg flex items-center justify-center gap-2 transition-colors shadow-sm disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] focus-visible:ring-offset-2"
                                 >
-                                    Daftar sekarang
+                                    {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                                    <span>{loading ? 'Memproses...' : 'Masuk ke Akun'}</span>
                                 </button>
-                            </div>
-                        </form>
-                    )}
 
-                    {/* MODE 3: Register Form */}
-                    {mode === 'register' && (
-                        <form onSubmit={handleRegisterSubmit} className="space-y-3.5 text-xs">
-                            <div className="bg-stone-50 border border-stone-200 p-3 rounded-2xl text-stone-800 text-xs flex items-center gap-2.5">
-                                <UserPlus className="w-4 h-4 text-stone-600 shrink-0" />
-                                <div>
-                                    <span className="font-bold block">Pendaftaran Anggota Baru</span>
-                                    <span className="text-[11px] text-stone-500">Buat akun untuk belanja produk kriya & kurasi lokal.</span>
+                                <div className="text-center text-sm text-stone-600">
+                                    Belum memiliki akun?{' '}
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setMode('register');
+                                            setStatusMessage(null);
+                                        }}
+                                        className="inline-flex items-center min-h-[44px] px-1.5 font-semibold text-[#204a2c] hover:text-[#15351e] underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] rounded"
+                                    >
+                                        Daftar sekarang
+                                    </button>
                                 </div>
-                            </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {/* Demo helper terpisah dari placeholder */}
+                                <div className="pt-4 border-t border-stone-200">
+                                    <span className="text-xs font-medium text-stone-600 block mb-2.5">
+                                        Isi cepat akun demo untuk uji coba:
+                                    </span>
+                                    <div className="grid grid-cols-2 gap-2.5">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleFillDemoAccount('peserta_demo')}
+                                            className="min-h-[44px] px-3 py-2 rounded-lg border border-[#78716c] bg-[#faf9f6] hover:bg-stone-100 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
+                                        >
+                                            <span className="block text-xs font-semibold text-stone-900">Budi Pratama</span>
+                                            <span className="block text-[11px] font-mono text-stone-600">@peserta_demo</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleFillDemoAccount('siti_rahma')}
+                                            className="min-h-[44px] px-3 py-2 rounded-lg border border-[#78716c] bg-[#faf9f6] hover:bg-stone-100 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
+                                        >
+                                            <span className="block text-xs font-semibold text-stone-900">Siti Rahmawati</span>
+                                            <span className="block text-[11px] font-mono text-stone-600">@siti_rahma</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        )}
+
+                        {/* MODE 3: Register Form */}
+                        {!currentUser && mode === 'register' && (
+                            <form onSubmit={handleRegisterSubmit} className="space-y-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                    <div>
+                                        <label htmlFor="reg-username" className={LABEL_CLASS}>
+                                            Username <span className="text-rose-700">*</span>
+                                        </label>
+                                        <input
+                                            id="reg-username"
+                                            type="text"
+                                            required
+                                            autoComplete="username"
+                                            placeholder="username_anda"
+                                            value={regUsername}
+                                            onChange={(e) => setRegUsername(e.target.value)}
+                                            className={INPUT_CLASS}
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label htmlFor="reg-email" className={LABEL_CLASS}>
+                                            Email <span className="text-rose-700">*</span>
+                                        </label>
+                                        <input
+                                            id="reg-email"
+                                            type="email"
+                                            required
+                                            autoComplete="email"
+                                            placeholder="nama@email.com"
+                                            value={regEmail}
+                                            onChange={(e) => setRegEmail(e.target.value)}
+                                            className={INPUT_CLASS}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                    <div>
+                                        <label htmlFor="reg-nama" className={LABEL_CLASS}>
+                                            Nama Lengkap <span className="text-rose-700">*</span>
+                                        </label>
+                                        <input
+                                            id="reg-nama"
+                                            type="text"
+                                            required
+                                            autoComplete="name"
+                                            placeholder="Nama lengkap Anda"
+                                            value={regNamaLengkap}
+                                            onChange={(e) => setRegNamaLengkap(e.target.value)}
+                                            className={INPUT_CLASS}
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label htmlFor="reg-hp" className={LABEL_CLASS}>
+                                            Nomor WhatsApp
+                                        </label>
+                                        <input
+                                            id="reg-hp"
+                                            type="tel"
+                                            autoComplete="tel"
+                                            placeholder="081234567890"
+                                            value={regNoHp}
+                                            onChange={(e) => setRegNoHp(e.target.value)}
+                                            className={INPUT_CLASS}
+                                        />
+                                    </div>
+                                </div>
+
                                 <div>
-                                    <label className="font-semibold text-stone-700 block mb-1">
-                                        Username <span className="text-rose-500">*</span>
+                                    <label htmlFor="reg-password" className={LABEL_CLASS}>
+                                        Kata Sandi <span className="text-rose-700">*</span>
                                     </label>
-                                    <input
-                                        type="text"
-                                        required
-                                        placeholder="username_anda"
-                                        value={regUsername}
-                                        onChange={(e) => setRegUsername(e.target.value)}
-                                        className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-900 text-stone-900 text-xs"
+                                    <div className="relative">
+                                        <input
+                                            id="reg-password"
+                                            type={showRegPassword ? 'text' : 'password'}
+                                            required
+                                            autoComplete="new-password"
+                                            placeholder="Minimal 6 karakter"
+                                            value={regPassword}
+                                            onChange={(e) => setRegPassword(e.target.value)}
+                                            className={`${INPUT_CLASS} pr-12`}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowRegPassword((prev) => !prev)}
+                                            aria-label={showRegPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                                            className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
+                                        >
+                                            {showRegPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label htmlFor="reg-alamat" className={LABEL_CLASS}>
+                                        Alamat Pengiriman
+                                    </label>
+                                    <textarea
+                                        id="reg-alamat"
+                                        rows="2"
+                                        autoComplete="street-address"
+                                        placeholder="Alamat lengkap tujuan pengiriman"
+                                        value={regAlamat}
+                                        onChange={(e) => setRegAlamat(e.target.value)}
+                                        className={`${INPUT_CLASS} min-h-[76px] resize-none`}
                                     />
                                 </div>
 
-                                <div>
-                                    <label className="font-semibold text-stone-700 block mb-1">
-                                        Email <span className="text-rose-500">*</span>
-                                    </label>
-                                    <input
-                                        type="email"
-                                        required
-                                        placeholder="nama@email.com"
-                                        value={regEmail}
-                                        onChange={(e) => setRegEmail(e.target.value)}
-                                        className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-900 text-stone-900 text-xs"
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label className="font-semibold text-stone-700 block mb-1">
-                                        Nama Lengkap <span className="text-rose-500">*</span>
-                                    </label>
-                                    <input
-                                        type="text"
-                                        required
-                                        placeholder="Nama Lengkap"
-                                        value={regNamaLengkap}
-                                        onChange={(e) => setRegNamaLengkap(e.target.value)}
-                                        className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-900 text-stone-900 text-xs"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="font-semibold text-stone-700 block mb-1">
-                                        Nomor Telepon / WA
-                                    </label>
-                                    <input
-                                        type="tel"
-                                        placeholder="08123456789"
-                                        value={regNoHp}
-                                        onChange={(e) => setRegNoHp(e.target.value)}
-                                        className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-900 text-stone-900 text-xs"
-                                    />
-                                </div>
-                            </div>
-
-                            <div>
-                                <label className="font-semibold text-stone-700 block mb-1">
-                                    Kata Sandi (Password) <span className="text-rose-500">*</span>
-                                </label>
-                                <input
-                                    type="password"
-                                    required
-                                    placeholder="Minimal 6 karakter"
-                                    value={regPassword}
-                                    onChange={(e) => setRegPassword(e.target.value)}
-                                    className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-900 text-stone-900 text-xs"
-                                />
-                            </div>
-
-                            <div>
-                                <label className="font-semibold text-stone-700 block mb-1">
-                                    Alamat Pengiriman Lengkap
-                                </label>
-                                <textarea
-                                    rows="2"
-                                    placeholder="Alamat lengkap tujuan pengiriman..."
-                                    value={regAlamat}
-                                    onChange={(e) => setRegAlamat(e.target.value)}
-                                    className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-900 text-stone-900 text-xs resize-none"
-                                />
-                            </div>
-
-                            <button
-                                type="submit"
-                                disabled={loading}
-                                className="w-full py-2.5 px-4 bg-stone-900 hover:bg-stone-800 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm disabled:opacity-50"
-                            >
-                                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-                                <span>Daftarkan Akun Baru</span>
-                            </button>
-
-                            <div className="text-center pt-2 text-stone-500 text-xs">
-                                Sudah punya akun?{' '}
                                 <button
-                                    type="button"
-                                    onClick={() => setMode('login')}
-                                    className="font-bold text-stone-900 underline"
+                                    type="submit"
+                                    disabled={loading}
+                                    className="w-full min-h-[46px] py-3 px-5 bg-[#204a2c] hover:bg-[#15351e] text-white font-semibold text-sm rounded-lg flex items-center justify-center gap-2 transition-colors shadow-sm disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] focus-visible:ring-offset-2"
                                 >
-                                    Masuk di sini
+                                    {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                                    <span>{loading ? 'Mendaftarkan...' : 'Daftarkan Akun Baru'}</span>
                                 </button>
-                            </div>
-                        </form>
-                    )}
+
+                                <div className="text-center text-sm text-stone-600">
+                                    Sudah memiliki akun?{' '}
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setMode('login');
+                                            setStatusMessage(null);
+                                        }}
+                                        className="inline-flex items-center min-h-[44px] px-1.5 font-semibold text-[#204a2c] hover:text-[#15351e] underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] rounded"
+                                    >
+                                        Masuk di sini
+                                    </button>
+                                </div>
+                            </form>
+                        )}
+                    </div>
                 </div>
             </div>
         </div>

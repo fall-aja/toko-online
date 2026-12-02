@@ -2,31 +2,31 @@
 
 /**
  * ============================================================================
- * DATA KATEGORI PRODUK TOKO ONLINE RUPAKALA
+ * DATA KATEGORI PRODUK TOKO ONLINE RUPAKALA (KHUSUS PAKAIAN & FASHION)
  * ============================================================================
- * File ini mengatur daftar kategori untuk mengelompokkan produk.
+ * File ini mengatur daftar kategori busana untuk mengelompokkan produk fashion.
  * ============================================================================
  */
 
 return [
     [
-        'nama_kategori' => 'Elektronik & Gadget',
-        'deskripsi'     => 'Perangkat elektronik mutakhir, smartphone, audio nirkabel, dan aksesoris digital.',
+        'nama_kategori' => 'Kaos & Polo',
+        'deskripsi'     => 'Koleksi kaos kasual dan polo shirt berbahan katun premium dengan potongan rapi untuk aktivitas harian.',
     ],
     [
-        'nama_kategori' => 'Fashion & Pakaian',
-        'deskripsi'     => 'Koleksi busana pria dan wanita dengan bahan katun premium dan desain terkini.',
+        'nama_kategori' => 'Kemeja',
+        'deskripsi'     => 'Pilihan kemeja linen dan oxford lengan panjang maupun pendek dengan tampilan kasual hingga semi-formal.',
     ],
     [
-        'nama_kategori' => 'Sepatu & Tas',
-        'deskripsi'     => 'Sneakers kasual, sepatu formal, dan tas ransel ergonomis berkualitas tinggi.',
+        'nama_kategori' => 'Hoodie & Sweater',
+        'deskripsi'     => 'Koleksi hoodie fleece heavyweight, crewneck, dan sweater rajut yang hangat serta nyaman dipakai.',
     ],
     [
-        'nama_kategori' => 'Perlengkapan Rumah',
-        'deskripsi'     => 'Peralatan rumah tangga minimalis, lampu meja LED, dan dekorasi estetik.',
+        'nama_kategori' => 'Jaket & Outerwear',
+        'deskripsi'     => 'Beragam luaran bergaya klasik dan modern mulai dari jaket harrington, varsity, hingga suede biker.',
     ],
     [
-        'nama_kategori' => 'Buku & Alat Tulis',
-        'deskripsi'     => 'Buku referensi teknologi, novel best seller, dan binder produktivitas.',
+        'nama_kategori' => 'Celana & Bawahan',
+        'deskripsi'     => 'Celana chino slim fit, celana cargo relaxed, dan bawahan kasual berbahan twill dan ripstop berkualitas.',
     ],
 ];

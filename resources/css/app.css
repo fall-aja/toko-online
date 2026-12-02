@@ -7,6 +7,16 @@
         background-color: #faf9f6;
         color: #1c1917;
     }
+
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    textarea:-webkit-autofill {
+        -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+        -webkit-text-fill-color: #1c1917;
+        caret-color: #1c1917;
+        transition: background-color 5000s ease-in-out 0s;
+    }
 }
 
 .font-editorial {

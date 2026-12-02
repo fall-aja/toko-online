@@ -79,7 +79,7 @@ import { PRODUCT_PHOTOS } from './data/productPhotos';
 export { PRODUCT_PHOTOS };
 
 export function getProductPhoto(nama) {
-    return PRODUCT_PHOTOS[nama] || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop&q=80';
+    return PRODUCT_PHOTOS[nama] || '/images/baju/baju1.png';
 }
 
 export function getInitials(name) {

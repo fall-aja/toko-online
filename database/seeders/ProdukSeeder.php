@@ -15,7 +15,16 @@ class ProdukSeeder extends Seeder
      */
     public function run(): void
     {
+        $categoriesData = require database_path('data/kategori.php');
         $products = require database_path('data/produk.php');
+
+        // Sinkronkan deskripsi kategori yang terdaftar di kategori.php
+        foreach ($categoriesData as $cat) {
+            Category::updateOrCreate(
+                ['nama_kategori' => $cat['nama_kategori']],
+                ['deskripsi'     => $cat['deskripsi']]
+            );
+        }
 
         // Buat map kategori untuk pencarian cepat
         $kategoriMap = Category::pluck('category_id', 'nama_kategori')->toArray();
@@ -24,7 +33,6 @@ class ProdukSeeder extends Seeder
             $kategoriId = $kategoriMap[$item['kategori']] ?? null;
 
             if (!$kategoriId) {
-                // Buat kategori jika belum ada
                 $kat = Category::firstOrCreate(
                     ['nama_kategori' => $item['kategori']],
                     ['deskripsi'     => 'Kategori ' . $item['kategori']]
@@ -51,5 +59,11 @@ class ProdukSeeder extends Seeder
         // Hapus produk lama yang sudah tidak terdaftar di database/data/produk.php
         $activeNames = array_column($products, 'nama_produk');
         Product::whereNotIn('nama_produk', $activeNames)->delete();
+
+        // Bersihkan kategori lama yang sudah kosong dan tidak ada di database/data/kategori.php
+        $activeCategoryNames = array_column($categoriesData, 'nama_kategori');
+        Category::whereNotIn('nama_kategori', $activeCategoryNames)
+            ->doesntHave('products')
+            ->delete();
     }
 }
