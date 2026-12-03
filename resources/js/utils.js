@@ -79,7 +79,9 @@ import { PRODUCT_PHOTOS } from './data/productPhotos';
 export { PRODUCT_PHOTOS };
 
 export function getProductPhoto(nama) {
-    return PRODUCT_PHOTOS[nama] || '/images/baju/baju1.png';
+    // Nama di pesanan bisa berisi tambahan "(Ukuran: L, Warna: ...)", buang dulu sebelum mencocokkan.
+    const baseName = (nama || '').replace(/\s*\(.*\)\s*$/, '').trim();
+    return PRODUCT_PHOTOS[nama] || PRODUCT_PHOTOS[baseName] || '/images/baju/baju1.png';
 }
 
 export function getInitials(name) {

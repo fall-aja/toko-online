@@ -75,6 +75,7 @@ export default function AuthModal({
     const [statusMessage, setStatusMessage] = useState(null);
 
     const fileInputRef = useRef(null);
+    const cameraInputRef = useRef(null);
     const identifierInputRef = useRef(null);
 
     // Sinkronkan mode aktif saat modal dibuka atau status user berubah
@@ -225,16 +226,30 @@ export default function AuthModal({
         const file = e.target.files?.[0];
         if (!file) return;
 
-        if (file.size > 2 * 1024 * 1024) {
-            setStatusMessage({ type: 'error', text: 'Ukuran foto maksimal 2MB.' });
-            return;
-        }
+        e.target.value = '';
 
+        // Foto kamera HP biasanya besar, jadi diperkecil dulu agar ringan disimpan.
         const reader = new FileReader();
-        reader.onloadend = () => {
-            setEditFoto(reader.result);
-            setIsAvatarPickerOpen(false);
-            setStatusMessage({ type: 'success', text: 'Foto baru terpilih! Klik "Simpan Perubahan" untuk menyimpan.' });
+        reader.onerror = () => {
+            setStatusMessage({ type: 'error', text: 'Foto tidak bisa dibaca. Coba ambil ulang.' });
+        };
+        reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => {
+                setStatusMessage({ type: 'error', text: 'File yang dipilih bukan foto yang valid.' });
+            };
+            img.onload = () => {
+                const MAX = 512;
+                const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                setEditFoto(canvas.toDataURL('image/jpeg', 0.85));
+                setIsAvatarPickerOpen(false);
+                setStatusMessage({ type: 'success', text: 'Foto baru terpilih! Klik "Simpan Perubahan" untuk menyimpan.' });
+            };
+            img.src = reader.result;
         };
         reader.readAsDataURL(file);
     };
@@ -396,10 +411,10 @@ export default function AuthModal({
 
                                         <button
                                             type="button"
-                                            onClick={() => setIsAvatarPickerOpen(!isAvatarPickerOpen)}
+                                            onClick={() => cameraInputRef.current?.click()}
                                             className="absolute -bottom-2 -right-2 w-11 h-11 rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
-                                            title="Ganti Foto Profil"
-                                            aria-label="Ganti foto profil"
+                                            title="Ambil foto selfie"
+                                            aria-label="Ambil foto selfie dengan kamera"
                                         >
                                             <span className="w-8 h-8 rounded-full bg-stone-900 text-white hover:bg-stone-800 flex items-center justify-center shadow transition-colors">
                                                 <Camera className="w-4 h-4" />
@@ -422,6 +437,14 @@ export default function AuthModal({
                                         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-3">
                                             <input
                                                 type="file"
+                                                ref={cameraInputRef}
+                                                accept="image/*"
+                                                capture="user"
+                                                onChange={handleFileUpload}
+                                                className="hidden"
+                                            />
+                                            <input
+                                                type="file"
                                                 ref={fileInputRef}
                                                 accept="image/*"
                                                 onChange={handleFileUpload}
@@ -432,7 +455,7 @@ export default function AuthModal({
                                                 onClick={() => fileInputRef.current?.click()}
                                                 className="min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#78716c] text-stone-800 hover:bg-stone-100 font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
                                             >
-                                                Pilih Foto Komputer
+                                                Pilih Foto
                                             </button>
 
                                             <button

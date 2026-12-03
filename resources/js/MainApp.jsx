@@ -13,6 +13,7 @@ import AboutModal from './components/AboutModal';
 import ContactModal from './components/ContactModal';
 import WishlistModal from './components/WishlistModal';
 import ShopHeroBanner from './components/ShopHeroBanner';
+import Footer from './components/Footer';
 import { Loader2, AlertCircle, ShoppingBag, Database, GitFork } from 'lucide-react';
 
 export default function MainApp() {
@@ -440,39 +441,37 @@ export default function MainApp() {
             </main>
 
             {/* Footer */}
-            <footer className="bg-white border-t border-stone-200 py-8 mt-12 text-xs text-stone-500">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                        <span className="font-bold text-lg tracking-tight text-stone-950 font-sans">RupaKala</span>
-                        <span className="text-stone-300">&bull;</span>
-                        <span>Kurasi Produk & Estetika Lokal</span>
-                        <span className="text-stone-300">&bull;</span>
-                        <span className="text-stone-400 font-mono text-[11px]">Database: MySQL toko_online</span>
-                    </div>
-                    <div className="flex items-center gap-4 text-stone-500">
-                        <button
-                            onClick={() => setIsAboutOpen(true)}
-                            className="hover:text-stone-900 transition-colors"
-                        >
-                            Tentang Kami
-                        </button>
-                        <span>&bull;</span>
-                        <button
-                            onClick={() => setIsContactOpen(true)}
-                            className="hover:text-stone-900 transition-colors"
-                        >
-                            Kontak & Lokasi
-                        </button>
-                        <span>&bull;</span>
-                        <button 
-                            onClick={() => setIsFlowchartOpen(true)}
-                            className="text-stone-900 hover:underline font-semibold"
-                        >
-                            Arsitektur Sistem (Alur Belanja)
-                        </button>
-                    </div>
-                </div>
-            </footer>
+            <Footer
+                currentUser={currentUser}
+                onGoHome={() => {
+                    setActiveTab('catalog');
+                    setSelectedCategory(null);
+                    setSearchQuery('');
+                    setActiveNavLink('home');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onNavigate={(key) => {
+                    setActiveTab('catalog');
+                    setTimeout(() => handleNavigate(key), 0);
+                }}
+                onOpenAbout={() => setIsAboutOpen(true)}
+                onOpenContact={() => setIsContactOpen(true)}
+                onOpenWishlist={() => setIsWishlistOpen(true)}
+                onOpenOrders={() => {
+                    if (!currentUser) {
+                        setAuthInitialMode('login');
+                        setIsAuthOpen(true);
+                    } else {
+                        setActiveTab('orders');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                }}
+                onOpenAccount={(mode) => {
+                    setAuthInitialMode(currentUser ? 'profile' : mode);
+                    setIsAuthOpen(true);
+                }}
+                onOpenFlowchart={() => setIsFlowchartOpen(true)}
+            />
 
             {/* Modals & Drawers */}
             <ProductDetailModal

@@ -20,6 +20,9 @@ Route::prefix('api')->group(function () {
     Route::post('/profile', [ApiController::class, 'updateProfile']);
 });
 
+// Halaman Vue (di samping React)
+Route::view('/vue', 'vue');
+
 // Main SPA entry point
 Route::get('/{any?}', function () {
     return view('app');

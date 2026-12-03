@@ -9,7 +9,7 @@ import {
     Check, 
     ShoppingBag 
 } from 'lucide-react';
-import { formatRupiah, formatDate, STATUS_CONFIG, PAYMENT_METHODS } from '../utils';
+import { formatRupiah, formatDate, getProductPhoto, STATUS_CONFIG, PAYMENT_METHODS } from '../utils';
 
 export default function OrderSuccessModal({ transaction, isOpen, onClose, onViewOrders }) {
     if (!isOpen || !transaction) return null;
@@ -43,7 +43,7 @@ export default function OrderSuccessModal({ transaction, isOpen, onClose, onView
                     <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs">
                         <div className="flex justify-between">
                             <span className="text-slate-400">ID Transaksi</span>
-                            <span className="font-mono font-bold text-slate-900">
+                            <span className="font-mono text-[11px] text-slate-500">
                                 #TRX-{String(transaction.id_transaksi).padStart(5, '0')}
                             </span>
                         </div>
@@ -62,7 +62,6 @@ export default function OrderSuccessModal({ transaction, isOpen, onClose, onView
                         <div className="flex justify-between items-center pt-1 border-t border-slate-200">
                             <span className="text-slate-400">Status Pembayaran</span>
                             <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusInfo.bg} ${statusInfo.text} ${statusInfo.border}`}>
-                                <span className={`w-1.5 h-1.5 rounded-full ${statusInfo.dot}`}></span>
                                 {statusInfo.label}
                             </span>
                         </div>
@@ -75,9 +74,14 @@ export default function OrderSuccessModal({ transaction, isOpen, onClose, onView
                         </span>
                         <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white">
                             {transaction.detail_transaksi?.map((item) => (
-                                <div key={item.id_detail} className="p-3 flex items-center justify-between text-xs">
-                                    <div className="pr-2">
-                                        <div className="font-bold text-slate-800 line-clamp-1">
+                                <div key={item.id_detail} className="p-3 flex items-center gap-3 text-xs">
+                                    <img
+                                        src={getProductPhoto(item.nama_produk)}
+                                        alt={item.nama_produk}
+                                        className="w-12 h-12 rounded-lg object-cover border border-slate-200 bg-slate-100 shrink-0"
+                                    />
+                                    <div className="pr-2 min-w-0 flex-1">
+                                        <div className="font-bold text-slate-800 line-clamp-2">
                                             {item.nama_produk}
                                         </div>
                                         <div className="text-[11px] text-slate-400">

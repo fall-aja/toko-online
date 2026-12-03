@@ -487,7 +487,23 @@ export default function Navbar({
                             )}
                         </button>
 
-                        {/* 3. Profile */}
+                        {/* 3. Cart */}
+                        <button
+                            type="button"
+                            onClick={() => setIsCartOpen(true)}
+                            aria-label={`Keranjang Belanja (${cartCount} item)`}
+                            className={`relative w-11 h-11 text-stone-700 hover:text-stone-950 hover:bg-stone-100/70 rounded-full flex items-center justify-center transition-colors cursor-pointer ${FOCUS_RING}`}
+                            title="Keranjang Belanja"
+                        >
+                            <ShoppingBag className="w-5 h-5 stroke-[1.75]" />
+                            {cartCount > 0 && (
+                                <span className="absolute top-1.5 right-1 min-w-[18px] h-[18px] px-1 bg-[#204a2c] text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none">
+                                    {cartCount}
+                                </span>
+                            )}
+                        </button>
+
+                        {/* 4. Profile */}
                         <div className="relative" ref={userMenuRef}>
                             {!currentUser ? (
                                 <button
@@ -647,22 +663,6 @@ export default function Navbar({
                                 </div>
                             )}
                         </div>
-
-                        {/* 4. Cart */}
-                        <button
-                            type="button"
-                            onClick={() => setIsCartOpen(true)}
-                            aria-label={`Keranjang Belanja (${cartCount} item)`}
-                            className={`relative w-11 h-11 text-stone-700 hover:text-stone-950 hover:bg-stone-100/70 rounded-full flex items-center justify-center transition-colors cursor-pointer ${FOCUS_RING}`}
-                            title="Keranjang Belanja"
-                        >
-                            <ShoppingBag className="w-5 h-5 stroke-[1.75]" />
-                            {cartCount > 0 && (
-                                <span className="absolute top-1.5 right-1 min-w-[18px] h-[18px] px-1 bg-[#204a2c] text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none">
-                                    {cartCount}
-                                </span>
-                            )}
-                        </button>
 
                         {/* Mobile & Tablet Menu Toggle */}
                         <button
