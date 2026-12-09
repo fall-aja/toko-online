@@ -13,16 +13,7 @@ import {
     EyeOff
 } from 'lucide-react';
 import { getInitials } from '../utils';
-
-// Preset avatar terkurasi untuk profil pengguna
-const AVATAR_PRESETS = [
-    { label: 'Kurator Gaya', url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80' },
-    { label: 'Desainer Muda', url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80' },
-    { label: 'Penata Busana', url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80' },
-    { label: 'Ilustrator Lokal', url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop&q=80' },
-    { label: 'Penata Tekstil', url: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&auto=format&fit=crop&q=80' },
-    { label: 'Kolektor Gaya', url: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&auto=format&fit=crop&q=80' }
-];
+import { useLanguage } from '../i18n/LanguageContext';
 
 const INPUT_CLASS =
     'w-full min-h-[46px] px-3.5 py-2.5 bg-white border border-[#78716c] rounded-lg text-base sm:text-sm text-stone-900 placeholder:text-stone-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] focus-visible:border-[#204a2c]';
@@ -40,6 +31,17 @@ export default function AuthModal({
     onUpdateProfile,
     initialMode = 'profile'
 }) {
+    const { t } = useLanguage();
+
+    const AVATAR_PRESETS = [
+        { label: t('auth.avatarPresets.curator'), url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80' },
+        { label: t('auth.avatarPresets.designer'), url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80' },
+        { label: t('auth.avatarPresets.stylist'), url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80' },
+        { label: t('auth.avatarPresets.illustrator'), url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop&q=80' },
+        { label: t('auth.avatarPresets.textile'), url: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&auto=format&fit=crop&q=80' },
+        { label: t('auth.avatarPresets.collector'), url: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&auto=format&fit=crop&q=80' }
+    ];
+
     const resolveInitialMode = () => {
         if (currentUser) return 'profile';
         return initialMode === 'register' ? 'register' : 'login';
@@ -78,7 +80,6 @@ export default function AuthModal({
     const cameraInputRef = useRef(null);
     const identifierInputRef = useRef(null);
 
-    // Sinkronkan mode aktif saat modal dibuka atau status user berubah
     useEffect(() => {
         if (isOpen) {
             setStatusMessage(null);
@@ -88,7 +89,6 @@ export default function AuthModal({
         }
     }, [isOpen, initialMode, currentUser]);
 
-    // Fokuskan field pertama saat membuka form login untuk kemudahan keyboard
     useEffect(() => {
         if (isOpen && !currentUser && mode === 'login') {
             const timer = setTimeout(() => {
@@ -98,7 +98,6 @@ export default function AuthModal({
         }
     }, [isOpen, currentUser, mode]);
 
-    // Tutup modal dengan tombol Escape (R-32)
     useEffect(() => {
         if (!isOpen) return;
         const handleKeyDown = (e) => {
@@ -110,7 +109,6 @@ export default function AuthModal({
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isOpen, onClose]);
 
-    // Sinkronkan biodata profil saat currentUser berubah
     useEffect(() => {
         if (currentUser) {
             setEditNama(currentUser.nama_lengkap || '');
@@ -132,18 +130,18 @@ export default function AuthModal({
         try {
             const res = await onLogin(identifier, loginPassword);
             if (res.success) {
-                setStatusMessage({ type: 'success', text: res.message || 'Login berhasil!' });
+                setStatusMessage({ type: 'success', text: res.message || t('auth.loginSuccess') });
                 setTimeout(() => {
                     setMode('profile');
                     setStatusMessage(null);
                 }, 700);
             } else {
-                setStatusMessage({ type: 'error', text: res.message || 'Username/email atau password salah.' });
+                setStatusMessage({ type: 'error', text: res.message || t('auth.loginFail') });
             }
         } catch (err) {
             setStatusMessage({
                 type: 'error',
-                text: err.response?.data?.message || err.message || 'Terjadi kesalahan saat masuk.'
+                text: err.response?.data?.message || err.message || t('auth.loginError')
             });
         } finally {
             setLoading(false);
@@ -165,18 +163,18 @@ export default function AuthModal({
             };
             const res = await onRegister(payload);
             if (res.success) {
-                setStatusMessage({ type: 'success', text: res.message || 'Registrasi berhasil!' });
+                setStatusMessage({ type: 'success', text: res.message || t('auth.regSuccess') });
                 setTimeout(() => {
                     setMode('profile');
                     setStatusMessage(null);
                 }, 700);
             } else {
-                setStatusMessage({ type: 'error', text: res.message || 'Registrasi gagal.' });
+                setStatusMessage({ type: 'error', text: res.message || t('auth.regFail') });
             }
         } catch (err) {
             setStatusMessage({
                 type: 'error',
-                text: err.response?.data?.message || err.message || 'Terjadi kesalahan registrasi.'
+                text: err.response?.data?.message || err.message || t('auth.regError')
             });
         } finally {
             setLoading(false);
@@ -205,17 +203,17 @@ export default function AuthModal({
 
             const res = await onUpdateProfile(payload);
             if (res.success) {
-                setStatusMessage({ type: 'success', text: res.message || 'Profil Anda berhasil disimpan!' });
+                setStatusMessage({ type: 'success', text: res.message || t('auth.profileSaved') });
                 setIsAvatarPickerOpen(false);
                 setEditPassword('');
                 setTimeout(() => setStatusMessage(null), 3500);
             } else {
-                setStatusMessage({ type: 'error', text: res.message || 'Gagal menyimpan profil.' });
+                setStatusMessage({ type: 'error', text: res.message || t('auth.profileSaveFail') });
             }
         } catch (err) {
             setStatusMessage({
                 type: 'error',
-                text: err.response?.data?.message || err.message || 'Gagal menyimpan perubahan.'
+                text: err.response?.data?.message || err.message || t('auth.profileSaveError')
             });
         } finally {
             setLoading(false);
@@ -228,15 +226,14 @@ export default function AuthModal({
 
         e.target.value = '';
 
-        // Foto kamera HP biasanya besar, jadi diperkecil dulu agar ringan disimpan.
         const reader = new FileReader();
         reader.onerror = () => {
-            setStatusMessage({ type: 'error', text: 'Foto tidak bisa dibaca. Coba ambil ulang.' });
+            setStatusMessage({ type: 'error', text: t('auth.photoReadError') });
         };
         reader.onload = () => {
             const img = new Image();
             img.onerror = () => {
-                setStatusMessage({ type: 'error', text: 'File yang dipilih bukan foto yang valid.' });
+                setStatusMessage({ type: 'error', text: t('auth.photoInvalidError') });
             };
             img.onload = () => {
                 const MAX = 512;
@@ -247,7 +244,7 @@ export default function AuthModal({
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
                 setEditFoto(canvas.toDataURL('image/jpeg', 0.85));
                 setIsAvatarPickerOpen(false);
-                setStatusMessage({ type: 'success', text: 'Foto baru terpilih! Klik "Simpan Perubahan" untuk menyimpan.' });
+                setStatusMessage({ type: 'success', text: t('auth.photoSelected') });
             };
             img.src = reader.result;
         };
@@ -268,16 +265,16 @@ export default function AuthModal({
     };
 
     const headerTitle = currentUser
-        ? 'Profil Akun RupaKala'
+        ? t('auth.profileTitle')
         : mode === 'register'
-        ? 'Buat Akun Baru'
-        : 'Masuk ke Akun Anda';
+        ? t('auth.registerTitle')
+        : t('auth.loginTitle');
 
     const headerSubtitle = currentUser
-        ? 'Kelola biodata, foto profil, dan alamat pengiriman Anda.'
+        ? t('auth.profileSubtitle')
         : mode === 'register'
-        ? 'Simpan ukuran favorit, wishlist, dan lacak pesanan pakaian.'
-        : 'Akses keranjang tersimpan, wishlist, dan riwayat pesanan.';
+        ? t('auth.registerSubtitle')
+        : t('auth.loginSubtitle');
 
     return (
         <div
@@ -297,7 +294,7 @@ export default function AuthModal({
                         currentUser ? 'max-w-xl' : 'max-w-[440px]'
                     }`}
                 >
-                    {/* Header Modal dengan ruang atas lega */}
+                    {/* Header Modal */}
                     <div className="px-6 sm:px-8 pt-7 pb-5 bg-[#faf9f6] border-b border-stone-200 flex items-start justify-between gap-4">
                         <div className="min-w-0">
                             <span className="font-editorial text-xl text-[#204a2c] tracking-tight block leading-none mb-2">
@@ -318,19 +315,19 @@ export default function AuthModal({
                             type="button"
                             onClick={onClose}
                             disabled={loading}
-                            aria-label="Tutup jendela akun"
+                            aria-label={t('auth.closeAria')}
                             className="w-11 h-11 -mr-2 -mt-1 shrink-0 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-200/70 flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
-                            title="Tutup (Esc)"
+                            title={t('auth.closeTitle')}
                         >
-                            <X className="w-5 h-5" />
+                            <X className="w-5 h-5" aria-hidden="true" />
                         </button>
                     </div>
 
-                    {/* Tab Switcher saat belum login */}
+                    {/* Tab Switcher */}
                     {!currentUser && (
                         <div
                             role="tablist"
-                            aria-label="Pilihan autentikasi"
+                            aria-label={t('auth.tabListAria')}
                             className="grid grid-cols-2 px-6 sm:px-8 bg-[#faf9f6] border-b border-stone-200 gap-6"
                         >
                             <button
@@ -347,7 +344,7 @@ export default function AuthModal({
                                         : 'border-transparent text-stone-600 hover:text-stone-900'
                                 }`}
                             >
-                                Masuk
+                                {t('auth.tabLogin')}
                             </button>
                             <button
                                 type="button"
@@ -363,14 +360,13 @@ export default function AuthModal({
                                         : 'border-transparent text-stone-600 hover:text-stone-900'
                                 }`}
                             >
-                                Daftar Akun
+                                {t('auth.tabRegister')}
                             </button>
                         </div>
                     )}
 
                     {/* Body */}
                     <div className="px-6 sm:px-8 py-6 sm:py-7 space-y-5 bg-white">
-                        {/* Status Feedback */}
                         {statusMessage && (
                             <div
                                 role={statusMessage.type === 'error' ? 'alert' : 'status'}
@@ -381,18 +377,17 @@ export default function AuthModal({
                                 }`}
                             >
                                 {statusMessage.type === 'success' ? (
-                                    <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+                                    <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
                                 ) : (
-                                    <AlertCircle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
+                                    <AlertCircle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" aria-hidden="true" />
                                 )}
                                 <span className="font-medium leading-snug">{statusMessage.text}</span>
                             </div>
                         )}
 
-                        {/* MODE 1: Profile View & Edit (saat sudah login) */}
+                        {/* MODE 1: Profile View & Edit */}
                         {currentUser && (
                             <form onSubmit={handleProfileSubmit} className="space-y-5">
-                                {/* Avatar Photo Box */}
                                 <div className="p-4 sm:p-5 rounded-xl bg-[#faf9f6] border border-stone-300 flex flex-col sm:flex-row items-center gap-4">
                                     <div className="relative shrink-0">
                                         <div className="w-20 h-20 rounded-full overflow-hidden bg-stone-200 border-2 border-white shadow flex items-center justify-center">
@@ -413,11 +408,11 @@ export default function AuthModal({
                                             type="button"
                                             onClick={() => cameraInputRef.current?.click()}
                                             className="absolute -bottom-2 -right-2 w-11 h-11 rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
-                                            title="Ambil foto selfie"
-                                            aria-label="Ambil foto selfie dengan kamera"
+                                            title={t('auth.takeSelfieTitle')}
+                                            aria-label={t('auth.takeSelfieAria')}
                                         >
                                             <span className="w-8 h-8 rounded-full bg-stone-900 text-white hover:bg-stone-800 flex items-center justify-center shadow transition-colors">
-                                                <Camera className="w-4 h-4" />
+                                                <Camera className="w-4 h-4" aria-hidden="true" />
                                             </span>
                                         </button>
                                     </div>
@@ -427,7 +422,7 @@ export default function AuthModal({
                                             <h3 className="font-bold text-base text-stone-900 truncate">
                                                 {currentUser.nama_lengkap}
                                             </h3>
-                                            <BadgeCheck className="w-4 h-4 text-[#204a2c] shrink-0" />
+                                            <BadgeCheck className="w-4 h-4 text-[#204a2c] shrink-0" aria-hidden="true" />
                                         </div>
 
                                         <p className="text-xs text-stone-600 font-mono mt-0.5">
@@ -455,7 +450,7 @@ export default function AuthModal({
                                                 onClick={() => fileInputRef.current?.click()}
                                                 className="min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#78716c] text-stone-800 hover:bg-stone-100 font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
                                             >
-                                                Pilih Foto
+                                                {t('auth.choosePhoto')}
                                             </button>
 
                                             <button
@@ -463,7 +458,7 @@ export default function AuthModal({
                                                 onClick={() => setIsAvatarPickerOpen(!isAvatarPickerOpen)}
                                                 className="min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#78716c] text-stone-800 hover:bg-stone-100 font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
                                             >
-                                                Koleksi Avatar
+                                                {t('auth.avatarCollection')}
                                             </button>
 
                                             {editFoto && (
@@ -471,10 +466,10 @@ export default function AuthModal({
                                                     type="button"
                                                     onClick={() => setEditFoto('')}
                                                     className="w-11 h-11 rounded-lg text-stone-600 hover:text-rose-700 hover:bg-rose-50 flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
-                                                    title="Hapus Foto"
-                                                    aria-label="Hapus foto profil"
+                                                    title={t('auth.deletePhotoTitle')}
+                                                    aria-label={t('auth.deletePhotoAria')}
                                                 >
-                                                    <Trash2 className="w-4 h-4" />
+                                                    <Trash2 className="w-4 h-4" aria-hidden="true" />
                                                 </button>
                                             )}
                                         </div>
@@ -484,13 +479,13 @@ export default function AuthModal({
                                 {isAvatarPickerOpen && (
                                     <div className="p-4 rounded-xl bg-[#faf9f6] border border-stone-300 space-y-3">
                                         <div className="flex items-center justify-between text-xs">
-                                            <span className="font-bold text-stone-900">Pilih Avatar Profil:</span>
+                                            <span className="font-bold text-stone-900">{t('auth.chooseAvatarTitle')}</span>
                                             <button
                                                 type="button"
                                                 onClick={() => setIsAvatarPickerOpen(false)}
                                                 className="min-h-[36px] px-2 text-stone-700 hover:text-stone-900 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] rounded"
                                             >
-                                                Tutup
+                                                {t('auth.close')}
                                             </button>
                                         </div>
 
@@ -523,11 +518,10 @@ export default function AuthModal({
                                     </div>
                                 )}
 
-                                {/* Biodata */}
                                 <div className="space-y-4">
                                     <div>
                                         <label htmlFor="profile-nama" className={LABEL_CLASS}>
-                                            Nama Lengkap <span className="text-rose-700">*</span>
+                                            {t('auth.fullNameLabel')} <span className="text-rose-700">*</span>
                                         </label>
                                         <input
                                             id="profile-nama"
@@ -535,7 +529,7 @@ export default function AuthModal({
                                             required
                                             value={editNama}
                                             onChange={(e) => setEditNama(e.target.value)}
-                                            placeholder="Nama lengkap Anda"
+                                            placeholder={t('auth.fullNamePlaceholder')}
                                             className={INPUT_CLASS}
                                         />
                                     </div>
@@ -543,7 +537,7 @@ export default function AuthModal({
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                         <div>
                                             <label htmlFor="profile-username" className={LABEL_CLASS}>
-                                                Username <span className="text-rose-700">*</span>
+                                                {t('auth.usernameLabel')} <span className="text-rose-700">*</span>
                                             </label>
                                             <input
                                                 id="profile-username"
@@ -558,7 +552,7 @@ export default function AuthModal({
 
                                         <div>
                                             <label htmlFor="profile-email" className={LABEL_CLASS}>
-                                                Alamat Email <span className="text-rose-700">*</span>
+                                                {t('auth.emailLabel')} <span className="text-rose-700">*</span>
                                             </label>
                                             <input
                                                 id="profile-email"
@@ -566,7 +560,7 @@ export default function AuthModal({
                                                 required
                                                 value={editEmail}
                                                 onChange={(e) => setEditEmail(e.target.value)}
-                                                placeholder="nama@email.com"
+                                                placeholder="email@example.com"
                                                 className={INPUT_CLASS}
                                             />
                                         </div>
@@ -574,7 +568,7 @@ export default function AuthModal({
 
                                     <div>
                                         <label htmlFor="profile-hp" className={LABEL_CLASS}>
-                                            Nomor Telepon / WhatsApp
+                                            {t('auth.phoneLabel')}
                                         </label>
                                         <input
                                             id="profile-hp"
@@ -588,23 +582,23 @@ export default function AuthModal({
 
                                     <div>
                                         <label htmlFor="profile-alamat" className={LABEL_CLASS}>
-                                            Alamat Pengiriman Utama
+                                            {t('auth.mainAddressLabel')}
                                         </label>
                                         <textarea
                                             id="profile-alamat"
                                             rows="2"
                                             value={editAlamat}
                                             onChange={(e) => setEditAlamat(e.target.value)}
-                                            placeholder="Nama jalan, nomor rumah, kecamatan, kota, kode pos"
+                                            placeholder={t('auth.mainAddressPlaceholder')}
                                             className={`${INPUT_CLASS} min-h-[76px] resize-none`}
                                         />
                                     </div>
 
                                     <div>
                                         <label htmlFor="profile-password" className={LABEL_CLASS}>
-                                            Ganti Password{' '}
+                                            {t('auth.changePasswordLabel')}{' '}
                                             <span className="text-stone-600 font-normal text-xs">
-                                                (Kosongkan jika tidak diubah)
+                                                {t('auth.changePasswordHint')}
                                             </span>
                                         </label>
                                         <input
@@ -612,7 +606,7 @@ export default function AuthModal({
                                             type="password"
                                             value={editPassword}
                                             onChange={(e) => setEditPassword(e.target.value)}
-                                            placeholder="Minimal 6 karakter"
+                                            placeholder={t('auth.minPasswordPlaceholder')}
                                             className={INPUT_CLASS}
                                         />
                                     </div>
@@ -623,14 +617,13 @@ export default function AuthModal({
                                     disabled={loading}
                                     className="w-full min-h-[46px] py-3 px-5 bg-[#204a2c] hover:bg-[#15351e] text-white text-sm font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors shadow-sm disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] focus-visible:ring-offset-2"
                                 >
-                                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                                    <span>Simpan Perubahan Profil</span>
+                                    {loading ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Save className="w-4 h-4" aria-hidden="true" />}
+                                    <span>{t('auth.saveProfileBtn')}</span>
                                 </button>
 
-                                {/* Demo Switcher */}
                                 <div className="pt-4 border-t border-stone-200">
                                     <span className="text-xs font-semibold text-stone-600 block mb-2.5">
-                                        Ganti Akun Demo Pengujian:
+                                        {t('auth.switchDemoProfileLabel')}
                                     </span>
                                     <div className="grid grid-cols-2 gap-2.5 text-xs">
                                         <button
@@ -675,8 +668,8 @@ export default function AuthModal({
                                         }}
                                         className="w-full min-h-[44px] py-2.5 px-4 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 font-semibold text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
                                     >
-                                        <LogOut className="w-4 h-4" />
-                                        <span>Keluar dari Akun</span>
+                                        <LogOut className="w-4 h-4" aria-hidden="true" />
+                                        <span>{t('auth.logoutBtn')}</span>
                                     </button>
                                 )}
                             </form>
@@ -687,7 +680,7 @@ export default function AuthModal({
                             <form onSubmit={handleLoginSubmit} className="space-y-5">
                                 <div>
                                     <label htmlFor="login-identifier" className={LABEL_CLASS}>
-                                        Username atau Alamat Email
+                                        {t('auth.identifierLabel')}
                                     </label>
                                     <input
                                         ref={identifierInputRef}
@@ -695,7 +688,7 @@ export default function AuthModal({
                                         type="text"
                                         required
                                         autoComplete="username"
-                                        placeholder="nama@email.com"
+                                        placeholder="email@example.com"
                                         value={identifier}
                                         onChange={(e) => setIdentifier(e.target.value)}
                                         className={INPUT_CLASS}
@@ -704,7 +697,7 @@ export default function AuthModal({
 
                                 <div>
                                     <label htmlFor="login-password" className={LABEL_CLASS}>
-                                        Kata Sandi
+                                        {t('auth.passwordLabel')}
                                     </label>
                                     <div className="relative">
                                         <input
@@ -712,7 +705,7 @@ export default function AuthModal({
                                             type={showLoginPassword ? 'text' : 'password'}
                                             required
                                             autoComplete="current-password"
-                                            placeholder="Masukkan kata sandi"
+                                            placeholder={t('auth.passwordPlaceholder')}
                                             value={loginPassword}
                                             onChange={(e) => setLoginPassword(e.target.value)}
                                             className={`${INPUT_CLASS} pr-12`}
@@ -720,10 +713,10 @@ export default function AuthModal({
                                         <button
                                             type="button"
                                             onClick={() => setShowLoginPassword((prev) => !prev)}
-                                            aria-label={showLoginPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                                            aria-label={showLoginPassword ? t('auth.hidePasswordAria') : t('auth.showPasswordAria')}
                                             className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
                                         >
-                                            {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                            {showLoginPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
                                         </button>
                                     </div>
                                 </div>
@@ -733,12 +726,12 @@ export default function AuthModal({
                                     disabled={loading}
                                     className="w-full min-h-[46px] py-3 px-5 bg-[#204a2c] hover:bg-[#15351e] text-white font-semibold text-sm rounded-lg flex items-center justify-center gap-2 transition-colors shadow-sm disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] focus-visible:ring-offset-2"
                                 >
-                                    {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                                    <span>{loading ? 'Memproses...' : 'Masuk ke Akun'}</span>
+                                    {loading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                                    <span>{loading ? t('auth.processing') : t('auth.loginBtn')}</span>
                                 </button>
 
                                 <div className="text-center text-sm text-stone-600">
-                                    Belum memiliki akun?{' '}
+                                    {t('auth.noAccount')}{' '}
                                     <button
                                         type="button"
                                         onClick={() => {
@@ -747,14 +740,13 @@ export default function AuthModal({
                                         }}
                                         className="inline-flex items-center min-h-[44px] px-1.5 font-semibold text-[#204a2c] hover:text-[#15351e] underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] rounded"
                                     >
-                                        Daftar sekarang
+                                        {t('auth.registerNow')}
                                     </button>
                                 </div>
 
-                                {/* Demo helper terpisah dari placeholder */}
                                 <div className="pt-4 border-t border-stone-200">
                                     <span className="text-xs font-medium text-stone-600 block mb-2.5">
-                                        Isi cepat akun demo untuk uji coba:
+                                        {t('auth.quickFillDemo')}
                                     </span>
                                     <div className="grid grid-cols-2 gap-2.5">
                                         <button
@@ -784,14 +776,14 @@ export default function AuthModal({
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                     <div>
                                         <label htmlFor="reg-username" className={LABEL_CLASS}>
-                                            Username <span className="text-rose-700">*</span>
+                                            {t('auth.usernameLabel')} <span className="text-rose-700">*</span>
                                         </label>
                                         <input
                                             id="reg-username"
                                             type="text"
                                             required
                                             autoComplete="username"
-                                            placeholder="username_anda"
+                                            placeholder="username"
                                             value={regUsername}
                                             onChange={(e) => setRegUsername(e.target.value)}
                                             className={INPUT_CLASS}
@@ -800,14 +792,14 @@ export default function AuthModal({
 
                                     <div>
                                         <label htmlFor="reg-email" className={LABEL_CLASS}>
-                                            Email <span className="text-rose-700">*</span>
+                                            {t('auth.emailShortLabel')} <span className="text-rose-700">*</span>
                                         </label>
                                         <input
                                             id="reg-email"
                                             type="email"
                                             required
                                             autoComplete="email"
-                                            placeholder="nama@email.com"
+                                            placeholder="email@example.com"
                                             value={regEmail}
                                             onChange={(e) => setRegEmail(e.target.value)}
                                             className={INPUT_CLASS}
@@ -818,14 +810,14 @@ export default function AuthModal({
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                     <div>
                                         <label htmlFor="reg-nama" className={LABEL_CLASS}>
-                                            Nama Lengkap <span className="text-rose-700">*</span>
+                                            {t('auth.fullNameLabel')} <span className="text-rose-700">*</span>
                                         </label>
                                         <input
                                             id="reg-nama"
                                             type="text"
                                             required
                                             autoComplete="name"
-                                            placeholder="Nama lengkap Anda"
+                                            placeholder={t('auth.fullNamePlaceholder')}
                                             value={regNamaLengkap}
                                             onChange={(e) => setRegNamaLengkap(e.target.value)}
                                             className={INPUT_CLASS}
@@ -834,7 +826,7 @@ export default function AuthModal({
 
                                     <div>
                                         <label htmlFor="reg-hp" className={LABEL_CLASS}>
-                                            Nomor WhatsApp
+                                            {t('auth.waLabel')}
                                         </label>
                                         <input
                                             id="reg-hp"
@@ -850,7 +842,7 @@ export default function AuthModal({
 
                                 <div>
                                     <label htmlFor="reg-password" className={LABEL_CLASS}>
-                                        Kata Sandi <span className="text-rose-700">*</span>
+                                        {t('auth.passwordLabel')} <span className="text-rose-700">*</span>
                                     </label>
                                     <div className="relative">
                                         <input
@@ -858,7 +850,7 @@ export default function AuthModal({
                                             type={showRegPassword ? 'text' : 'password'}
                                             required
                                             autoComplete="new-password"
-                                            placeholder="Minimal 6 karakter"
+                                            placeholder={t('auth.minPasswordPlaceholder')}
                                             value={regPassword}
                                             onChange={(e) => setRegPassword(e.target.value)}
                                             className={`${INPUT_CLASS} pr-12`}
@@ -866,23 +858,23 @@ export default function AuthModal({
                                         <button
                                             type="button"
                                             onClick={() => setShowRegPassword((prev) => !prev)}
-                                            aria-label={showRegPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                                            aria-label={showRegPassword ? t('auth.hidePasswordAria') : t('auth.showPasswordAria')}
                                             className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c]"
                                         >
-                                            {showRegPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                            {showRegPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
                                         </button>
                                     </div>
                                 </div>
 
                                 <div>
                                     <label htmlFor="reg-alamat" className={LABEL_CLASS}>
-                                        Alamat Pengiriman
+                                        {t('auth.shippingAddressLabel')}
                                     </label>
                                     <textarea
                                         id="reg-alamat"
                                         rows="2"
                                         autoComplete="street-address"
-                                        placeholder="Alamat lengkap tujuan pengiriman"
+                                        placeholder={t('auth.shippingAddressPlaceholder')}
                                         value={regAlamat}
                                         onChange={(e) => setRegAlamat(e.target.value)}
                                         className={`${INPUT_CLASS} min-h-[76px] resize-none`}
@@ -894,12 +886,12 @@ export default function AuthModal({
                                     disabled={loading}
                                     className="w-full min-h-[46px] py-3 px-5 bg-[#204a2c] hover:bg-[#15351e] text-white font-semibold text-sm rounded-lg flex items-center justify-center gap-2 transition-colors shadow-sm disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] focus-visible:ring-offset-2"
                                 >
-                                    {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                                    <span>{loading ? 'Mendaftarkan...' : 'Daftarkan Akun Baru'}</span>
+                                    {loading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                                    <span>{loading ? t('auth.registering') : t('auth.registerBtn')}</span>
                                 </button>
 
                                 <div className="text-center text-sm text-stone-600">
-                                    Sudah memiliki akun?{' '}
+                                    {t('auth.hasAccount')}{' '}
                                     <button
                                         type="button"
                                         onClick={() => {
@@ -908,7 +900,7 @@ export default function AuthModal({
                                         }}
                                         className="inline-flex items-center min-h-[44px] px-1.5 font-semibold text-[#204a2c] hover:text-[#15351e] underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] rounded"
                                     >
-                                        Masuk di sini
+                                        {t('auth.loginHere')}
                                     </button>
                                 </div>
                             </form>

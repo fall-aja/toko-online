@@ -5,8 +5,9 @@ import vue from '@vitejs/plugin-vue';
 
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), '');
-    // Isi VITE_DEV_HOST di .env dengan IP LAN laptop (mis. 192.168.1.10) agar bisa dibuka dari HP.
-    const devHost = env.VITE_DEV_HOST;
+    // Isi VITE_DEV_HOST di .env dengan IP LAN laptop (mis. 192.168.1.10) jika ingin memaksa host HMR tertentu.
+    const explicitDevHost = env.VITE_DEV_HOST;
+    const devHost = explicitDevHost || '127.0.0.1';
 
     return {
         plugins: [
@@ -19,10 +20,10 @@ export default defineConfig(({ mode }) => {
         ],
         server: {
             host: '0.0.0.0',
-            ...(devHost && {
-                origin: `http://${devHost}:5173`,
-                cors: true,
-                hmr: { host: devHost },
+            cors: true,
+            origin: `http://${devHost}:5173`,
+            ...(explicitDevHost && {
+                hmr: { host: explicitDevHost },
             }),
         },
     };

@@ -11,9 +11,12 @@ import {
     GitFork,
     LogOut,
     Layers,
-    ArrowRight
+    ArrowRight,
+    Globe
 } from 'lucide-react';
 import { getInitials } from '../utils';
+import { useLanguage } from '../i18n/LanguageContext';
+import { getLocalizedCategoryName } from '../i18n/catalogTranslations';
 
 const FOCUS_RING =
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] focus-visible:ring-offset-1';
@@ -43,6 +46,8 @@ export default function Navbar({
     wishlistCount = 0,
     onSwitchUser
 }) {
+    const { lang, setLang, toggleLang, t } = useLanguage();
+
     const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -83,10 +88,11 @@ export default function Navbar({
         }
     };
 
-    // Perbarui posisi garis saat item aktif/hover berubah tanpa menjadwalkan ulang timer di tengah animasi
+    // Perbarui posisi garis saat item aktif, hover, atau bahasa berubah
     useEffect(() => {
-        updateIndicator();
-    }, [activeNavLink, hoveredNav, categories]);
+        const timer = setTimeout(updateIndicator, 20);
+        return () => clearTimeout(timer);
+    }, [activeNavLink, hoveredNav, categories, lang]);
 
     // Sinkronkan posisi awal saat mount & resize
     useEffect(() => {
@@ -197,7 +203,7 @@ export default function Navbar({
         >
             <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
                 <div
-                    className={`flex items-center justify-between gap-2 sm:gap-4 transition-[height] duration-300 ${
+                    className={`flex items-center justify-between gap-1.5 sm:gap-4 transition-[height] duration-300 ${
                         isScrolled ? 'h-16' : 'h-16 sm:h-20'
                     }`}
                 >
@@ -207,9 +213,9 @@ export default function Navbar({
                             type="button"
                             onClick={() => handleNavClick('home')}
                             className={`min-h-[44px] px-1 rounded-lg flex items-center group text-left transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] ${FOCUS_RING}`}
-                            title="RupaKala Beranda"
+                            title={t('nav.homeTitle')}
                         >
-                            <span className="text-xl sm:text-[26px] font-bold italic tracking-tight text-stone-900 group-hover:text-stone-950 transition-colors">
+                            <span className="text-lg sm:text-[26px] font-bold italic tracking-tight text-stone-900 group-hover:text-stone-950 transition-colors">
                                 RupaKala
                             </span>
                         </button>
@@ -218,11 +224,11 @@ export default function Navbar({
                     {/* 2. CENTER NAVIGATION LINKS */}
                     <nav
                         ref={navContainerRef}
-                        aria-label="Navigasi Utama"
+                        aria-label={t('nav.mainNavAria')}
                         onMouseLeave={() => setHoveredNav(null)}
                         className="hidden xl:flex items-center gap-1 2xl:gap-2 relative py-1 whitespace-nowrap"
                     >
-                        {/* Garis indikator bergerak halus (duration 550ms ease-in-out agar tidak menyentak cepat) */}
+                        {/* Garis indikator bergerak halus */}
                         <span
                             aria-hidden="true"
                             className="absolute -bottom-1 h-[2.5px] bg-[#204a2c] rounded-full transition-[left,width,opacity] duration-[550ms] pointer-events-none z-10"
@@ -234,19 +240,19 @@ export default function Navbar({
                             }}
                         />
 
-                        {/* 1. Beranda */}
+                        {/* 1. Beranda / Home */}
                         <button
                             type="button"
                             ref={(el) => (navItemRefs.current['home'] = el)}
                             onClick={() => handleNavClick('home')}
                             onMouseEnter={() => setHoveredNav('home')}
-                            className={`min-h-[44px] px-3 py-2 rounded-lg text-sm transition-colors duration-200 relative cursor-pointer ${FOCUS_RING} ${
+                            className={`min-h-[44px] px-2.5 2xl:px-3 py-2 rounded-lg text-sm transition-colors duration-200 relative cursor-pointer ${FOCUS_RING} ${
                                 activeNavLink === 'home'
                                     ? 'text-stone-950 font-bold'
                                     : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100/70 font-medium'
                             }`}
                         >
-                            Beranda
+                            {t('nav.home')}
                         </button>
 
                         {/* 2. Kategori dengan dropdown */}
@@ -267,13 +273,13 @@ export default function Navbar({
                                 onClick={() => setIsCategoriesOpen(!isCategoriesOpen)}
                                 aria-expanded={isCategoriesOpen}
                                 aria-haspopup="menu"
-                                className={`min-h-[44px] px-3 py-2 rounded-lg text-sm inline-flex items-center gap-1.5 transition-colors duration-200 cursor-pointer ${FOCUS_RING} ${
+                                className={`min-h-[44px] px-2.5 2xl:px-3 py-2 rounded-lg text-sm inline-flex items-center gap-1.5 transition-colors duration-200 cursor-pointer ${FOCUS_RING} ${
                                     activeNavLink === 'categories' || isCategoriesOpen
                                         ? 'text-stone-950 font-bold'
                                         : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100/70 font-medium'
                                 }`}
                             >
-                                <span>Kategori</span>
+                                <span>{t('nav.categories')}</span>
                                 <ChevronDown
                                     className={`w-3.5 h-3.5 transition-transform duration-300 ease-out text-stone-600 ${
                                         isCategoriesOpen ? 'rotate-180 text-stone-900' : ''
@@ -290,7 +296,7 @@ export default function Navbar({
                                 }`}
                             >
                                 <div className="px-4 py-1.5 text-[11px] font-bold text-stone-600 uppercase tracking-wider border-b border-stone-200 flex items-center justify-between">
-                                    <span>Katalog Kategori</span>
+                                    <span>{t('nav.catalogCategories')}</span>
                                     <Layers className="w-3.5 h-3.5 text-stone-600" />
                                 </div>
 
@@ -304,14 +310,15 @@ export default function Navbar({
                                             : 'text-stone-700 hover:bg-stone-50 hover:text-stone-950'
                                     }`}
                                 >
-                                    <span className="group-hover:translate-x-1 transition-transform">Semua Produk</span>
+                                    <span className="group-hover:translate-x-1 transition-transform">{t('nav.allProducts')}</span>
                                     <span className="text-[11px] px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 font-mono">
-                                        Semua
+                                        {t('nav.allBadge')}
                                     </span>
                                 </button>
 
                                 {categories.map((cat) => {
                                     const isSelected = selectedCategory === cat.id_kategori;
+                                    const catLabel = getLocalizedCategoryName(cat.nama_kategori, lang);
                                     return (
                                         <button
                                             type="button"
@@ -325,7 +332,7 @@ export default function Navbar({
                                             }`}
                                         >
                                             <span className="truncate group-hover:translate-x-1 transition-transform">
-                                                {cat.nama_kategori}
+                                                {catLabel}
                                             </span>
                                             {cat.produk_count !== undefined && (
                                                 <span className="text-[11px] px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 font-mono">
@@ -338,109 +345,156 @@ export default function Navbar({
                             </div>
                         </div>
 
-                        {/* 3. Produk Terbaru */}
+                        {/* 3. Produk Terbaru / New Arrivals */}
                         <button
                             type="button"
                             ref={(el) => (navItemRefs.current['new_arrivals'] = el)}
                             onClick={() => handleNavClick('new_arrivals')}
                             onMouseEnter={() => setHoveredNav('new_arrivals')}
-                            className={`min-h-[44px] px-3 py-2 rounded-lg text-sm transition-colors duration-200 relative cursor-pointer ${FOCUS_RING} ${
+                            className={`min-h-[44px] px-2.5 2xl:px-3 py-2 rounded-lg text-sm transition-colors duration-200 relative cursor-pointer ${FOCUS_RING} ${
                                 activeNavLink === 'new_arrivals'
                                     ? 'text-stone-950 font-bold'
                                     : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100/70 font-medium'
                             }`}
                         >
-                            Produk Terbaru
+                            {t('nav.newArrivals')}
                         </button>
 
-                        {/* 4. Katalog Belanja */}
+                        {/* 4. Katalog Belanja / Shop */}
                         <button
                             type="button"
                             ref={(el) => (navItemRefs.current['shop'] = el)}
                             onClick={() => handleNavClick('shop')}
                             onMouseEnter={() => setHoveredNav('shop')}
-                            className={`min-h-[44px] px-3 py-2 rounded-lg text-sm transition-colors duration-200 relative cursor-pointer ${FOCUS_RING} ${
+                            className={`min-h-[44px] px-2.5 2xl:px-3 py-2 rounded-lg text-sm transition-colors duration-200 relative cursor-pointer ${FOCUS_RING} ${
                                 activeNavLink === 'shop'
                                     ? 'text-stone-950 font-bold'
                                     : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100/70 font-medium'
                             }`}
                         >
-                            Katalog Belanja
+                            {t('nav.shop')}
                         </button>
 
-                        {/* 5. Produk Terlaris */}
+                        {/* 5. Produk Terlaris / Best Sellers */}
                         <button
                             type="button"
                             ref={(el) => (navItemRefs.current['best_sellers'] = el)}
                             onClick={() => handleNavClick('best_sellers')}
                             onMouseEnter={() => setHoveredNav('best_sellers')}
-                            className={`min-h-[44px] px-3 py-2 rounded-lg text-sm transition-colors duration-200 relative cursor-pointer ${FOCUS_RING} ${
+                            className={`min-h-[44px] px-2.5 2xl:px-3 py-2 rounded-lg text-sm transition-colors duration-200 relative cursor-pointer ${FOCUS_RING} ${
                                 activeNavLink === 'best_sellers'
                                     ? 'text-stone-950 font-bold'
                                     : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100/70 font-medium'
                             }`}
                         >
-                            Produk Terlaris
+                            {t('nav.bestSellers')}
                         </button>
 
-                        {/* 6. Tentang Kami */}
+                        {/* 6. Tentang Kami / About */}
                         <button
                             type="button"
                             ref={(el) => (navItemRefs.current['about'] = el)}
                             onClick={() => handleNavClick('about')}
                             onMouseEnter={() => setHoveredNav('about')}
-                            className={`min-h-[44px] px-3 py-2 rounded-lg text-sm transition-colors duration-200 relative cursor-pointer ${FOCUS_RING} ${
+                            className={`min-h-[44px] px-2.5 2xl:px-3 py-2 rounded-lg text-sm transition-colors duration-200 relative cursor-pointer ${FOCUS_RING} ${
                                 activeNavLink === 'about'
                                     ? 'text-stone-950 font-bold'
                                     : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100/70 font-medium'
                             }`}
                         >
-                            Tentang Kami
+                            {t('nav.about')}
                         </button>
 
-                        {/* 7. Hubungi Kami */}
+                        {/* 7. Hubungi Kami / Contact */}
                         <button
                             type="button"
                             ref={(el) => (navItemRefs.current['contact'] = el)}
                             onClick={() => handleNavClick('contact')}
                             onMouseEnter={() => setHoveredNav('contact')}
-                            className={`min-h-[44px] px-3 py-2 rounded-lg text-sm transition-colors duration-200 relative cursor-pointer ${FOCUS_RING} ${
+                            className={`min-h-[44px] px-2.5 2xl:px-3 py-2 rounded-lg text-sm transition-colors duration-200 relative cursor-pointer ${FOCUS_RING} ${
                                 activeNavLink === 'contact'
                                     ? 'text-stone-950 font-bold'
                                     : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100/70 font-medium'
                             }`}
                         >
-                            Hubungi Kami
+                            {t('nav.contact')}
                         </button>
                     </nav>
 
-                    {/* 3. RIGHT ACTION ICONS (semua min 44x44px) */}
+                    {/* 3. RIGHT ACTION ICONS + LANGUAGE SWITCHER */}
                     <div className="flex items-center gap-0 sm:gap-1 shrink-0">
+                        {/* Pemilih Bahasa Desktop/Tablet (IND | ING) */}
+                        <div
+                            role="group"
+                            aria-label={t('lang.ariaGroup')}
+                            className="hidden sm:inline-flex items-center rounded-full border border-[#78716c] bg-[#faf9f6] p-0.5 mr-1 shrink-0"
+                        >
+                            <button
+                                type="button"
+                                onClick={() => setLang('id')}
+                                aria-pressed={lang === 'id'}
+                                aria-label={t('lang.fullId')}
+                                title={t('lang.fullId')}
+                                className={`min-h-[38px] min-w-[44px] px-2.5 rounded-full text-xs font-bold tracking-wide transition-colors ${FOCUS_RING} ${
+                                    lang === 'id'
+                                        ? 'bg-[#204a2c] text-white'
+                                        : 'text-stone-700 hover:text-stone-950 hover:bg-stone-200/60'
+                                }`}
+                            >
+                                {t('lang.shortId')}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setLang('en')}
+                                aria-pressed={lang === 'en'}
+                                aria-label={t('lang.fullEn')}
+                                title={t('lang.fullEn')}
+                                className={`min-h-[38px] min-w-[44px] px-2.5 rounded-full text-xs font-bold tracking-wide transition-colors ${FOCUS_RING} ${
+                                    lang === 'en'
+                                        ? 'bg-[#204a2c] text-white'
+                                        : 'text-stone-700 hover:text-stone-950 hover:bg-stone-200/60'
+                                }`}
+                            >
+                                {t('lang.shortEn')}
+                            </button>
+                        </div>
+
+                        {/* Pemilih Bahasa Ringkas Mobile (< sm) */}
+                        <button
+                            type="button"
+                            onClick={toggleLang}
+                            aria-label={`${t('lang.ariaGroup')}: ${lang === 'id' ? t('lang.fullId') : t('lang.fullEn')}`}
+                            title={lang === 'id' ? t('lang.fullEn') : t('lang.fullId')}
+                            className={`sm:hidden min-w-[44px] h-11 px-2 rounded-full border border-[#78716c] bg-[#faf9f6] text-[#204a2c] text-[11px] font-bold flex items-center justify-center transition-colors hover:bg-stone-100 ${FOCUS_RING}`}
+                        >
+                            {lang === 'id' ? t('lang.shortId') : t('lang.shortEn')}
+                        </button>
+
                         {/* 1. Search */}
                         <div className="relative" ref={searchRef}>
                             <button
                                 type="button"
                                 onClick={() => setIsSearchOpen(!isSearchOpen)}
                                 aria-expanded={isSearchOpen}
-                                aria-label="Cari Produk"
+                                aria-label={t('nav.searchBtn')}
                                 className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors ${FOCUS_RING} ${
                                     isSearchOpen || searchQuery
                                         ? 'text-stone-950 bg-stone-100'
                                         : 'text-stone-700 hover:text-stone-950 hover:bg-stone-100/70'
                                 }`}
-                                title="Cari Produk"
+                                title={t('nav.searchBtn')}
                             >
-                                <Search className="w-5 h-5 stroke-[1.75]" />
+                                <Search className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
                             </button>
 
                             {isSearchOpen && (
                                 <div className="absolute right-0 top-full mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-xl border border-stone-300 p-3.5 z-50">
                                     <div className="relative">
-                                        <Search className="w-4 h-4 text-stone-600 absolute left-3 top-1/2 -translate-y-1/2" />
+                                        <Search className="w-4 h-4 text-stone-600 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                                         <input
                                             ref={searchInputRef}
                                             type="text"
-                                            placeholder="Cari pakaian..."
+                                            placeholder={t('nav.searchPlaceholder')}
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}
                                             className={`w-full min-h-[42px] pl-9 pr-9 py-2 text-sm bg-white border border-[#78716c] rounded-lg text-stone-900 placeholder:text-stone-500 ${FOCUS_RING}`}
@@ -449,21 +503,21 @@ export default function Navbar({
                                             <button
                                                 type="button"
                                                 onClick={() => setSearchQuery('')}
-                                                aria-label="Hapus kata kunci"
+                                                aria-label={t('nav.clearSearch')}
                                                 className={`w-9 h-9 absolute right-1 top-1/2 -translate-y-1/2 text-stone-600 hover:text-stone-900 rounded flex items-center justify-center text-xs ${FOCUS_RING}`}
                                             >
-                                                <X className="w-4 h-4" />
+                                                <X className="w-4 h-4" aria-hidden="true" />
                                             </button>
                                         )}
                                     </div>
                                     <div className="mt-2.5 pt-2 border-t border-stone-200 flex items-center justify-between text-xs text-stone-600">
-                                        <span>Ketik untuk filter katalog</span>
+                                        <span>{t('nav.searchHint')}</span>
                                         <button
                                             type="button"
                                             onClick={() => setIsSearchOpen(false)}
                                             className={`px-2 py-1 text-stone-800 hover:text-stone-950 font-semibold rounded ${FOCUS_RING}`}
                                         >
-                                            Tutup
+                                            {t('nav.close')}
                                         </button>
                                     </div>
                                 </div>
@@ -474,14 +528,14 @@ export default function Navbar({
                         <button
                             type="button"
                             onClick={onOpenWishlist}
-                            aria-label="Daftar Keinginan"
+                            aria-label={t('nav.wishlist')}
                             className={`relative w-11 h-11 text-stone-700 hover:text-stone-950 hover:bg-stone-100/70 rounded-full flex items-center justify-center transition-colors cursor-pointer ${FOCUS_RING}`}
-                            title="Daftar Keinginan"
+                            title={t('nav.wishlist')}
                         >
-                            <Heart className="w-5 h-5 stroke-[1.75]" />
+                            <Heart className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
                             {wishlistCount > 0 && (
                                 <span
-                                    aria-label={`${wishlistCount} produk di wishlist`}
+                                    aria-label={t('nav.wishlistAriaCount', { count: wishlistCount })}
                                     className="absolute top-2.5 right-2.5 w-2 h-2 bg-[#b91c1c] rounded-full"
                                 />
                             )}
@@ -491,11 +545,11 @@ export default function Navbar({
                         <button
                             type="button"
                             onClick={() => setIsCartOpen(true)}
-                            aria-label={`Keranjang Belanja (${cartCount} item)`}
+                            aria-label={t('nav.cartAriaCount', { count: cartCount })}
                             className={`relative w-11 h-11 text-stone-700 hover:text-stone-950 hover:bg-stone-100/70 rounded-full flex items-center justify-center transition-colors cursor-pointer ${FOCUS_RING}`}
-                            title="Keranjang Belanja"
+                            title={t('nav.cart')}
                         >
-                            <ShoppingBag className="w-5 h-5 stroke-[1.75]" />
+                            <ShoppingBag className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
                             {cartCount > 0 && (
                                 <span className="absolute top-1.5 right-1 min-w-[18px] h-[18px] px-1 bg-[#204a2c] text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none">
                                     {cartCount}
@@ -509,11 +563,11 @@ export default function Navbar({
                                 <button
                                     type="button"
                                     onClick={handleProfileClick}
-                                    aria-label="Masuk atau Daftar Akun"
+                                    aria-label={t('nav.loginRegister')}
                                     className={`w-11 h-11 text-stone-700 hover:text-stone-950 hover:bg-stone-100/70 rounded-full flex items-center justify-center transition-colors ${FOCUS_RING}`}
-                                    title="Masuk / Akun Pengguna"
+                                    title={t('nav.loginTitle')}
                                 >
-                                    <UserIcon className="w-5 h-5 stroke-[1.75]" />
+                                    <UserIcon className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
                                 </button>
                             ) : (
                                 <button
@@ -521,9 +575,9 @@ export default function Navbar({
                                     onClick={handleProfileClick}
                                     aria-expanded={isUserMenuOpen}
                                     aria-haspopup="menu"
-                                    aria-label={`Menu akun ${currentUser.nama_lengkap}`}
+                                    aria-label={t('nav.accountMenuAria', { name: currentUser.nama_lengkap })}
                                     className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors ${FOCUS_RING}`}
-                                    title={`Akun: ${currentUser.nama_lengkap}`}
+                                    title={t('nav.accountTitle', { name: currentUser.nama_lengkap })}
                                 >
                                     <span className="w-8 h-8 rounded-full overflow-hidden bg-stone-900 text-white flex items-center justify-center font-bold text-xs uppercase tracking-wider">
                                         {currentUser.foto ? (
@@ -577,8 +631,8 @@ export default function Navbar({
                                             }}
                                             className={`w-full min-h-[40px] px-4 py-2 text-left text-xs text-stone-700 hover:bg-stone-50 hover:text-stone-950 flex items-center gap-2.5 transition-colors ${FOCUS_RING}`}
                                         >
-                                            <UserIcon className="w-3.5 h-3.5 text-stone-600" />
-                                            <span>Profil &amp; Data Akun</span>
+                                            <UserIcon className="w-3.5 h-3.5 text-stone-600" aria-hidden="true" />
+                                            <span>{t('nav.profileAccount')}</span>
                                         </button>
 
                                         <button
@@ -590,8 +644,8 @@ export default function Navbar({
                                             }}
                                             className={`w-full min-h-[40px] px-4 py-2 text-left text-xs text-stone-700 hover:bg-stone-50 hover:text-stone-950 flex items-center gap-2.5 transition-colors ${FOCUS_RING}`}
                                         >
-                                            <Package className="w-3.5 h-3.5 text-stone-600" />
-                                            <span>Riwayat Pesanan</span>
+                                            <Package className="w-3.5 h-3.5 text-stone-600" aria-hidden="true" />
+                                            <span>{t('nav.orderHistory')}</span>
                                         </button>
 
                                         <button
@@ -603,15 +657,15 @@ export default function Navbar({
                                             }}
                                             className={`w-full min-h-[40px] px-4 py-2 text-left text-xs text-stone-700 hover:bg-stone-50 hover:text-stone-950 flex items-center gap-2.5 transition-colors ${FOCUS_RING}`}
                                         >
-                                            <GitFork className="w-3.5 h-3.5 text-stone-600" />
-                                            <span>Arsitektur Sistem (Alur Belanja)</span>
+                                            <GitFork className="w-3.5 h-3.5 text-stone-600" aria-hidden="true" />
+                                            <span>{t('nav.systemArchitecture')}</span>
                                         </button>
                                     </div>
 
                                     {onSwitchUser && (
                                         <div className="px-4 py-2.5 border-t border-stone-200 bg-[#faf9f6]">
                                             <span className="text-[11px] font-bold text-stone-600 uppercase tracking-wider block mb-2">
-                                                Ganti Akun Demo
+                                                {t('nav.switchDemo')}
                                             </span>
                                             <div className="flex gap-1.5">
                                                 <button
@@ -656,8 +710,8 @@ export default function Navbar({
                                             }}
                                             className={`w-full min-h-[40px] px-4 py-2 text-left text-xs text-rose-700 hover:bg-rose-50 flex items-center gap-2.5 transition-colors font-semibold ${FOCUS_RING}`}
                                         >
-                                            <LogOut className="w-3.5 h-3.5" />
-                                            <span>Keluar dari Akun</span>
+                                            <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                                            <span>{t('nav.logout')}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -669,11 +723,11 @@ export default function Navbar({
                             type="button"
                             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                             aria-expanded={isMobileMenuOpen}
-                            aria-label="Menu Navigasi"
+                            aria-label={t('nav.navMenuAria')}
                             className={`xl:hidden w-11 h-11 text-stone-700 hover:text-stone-950 hover:bg-stone-100/70 rounded-full flex items-center justify-center transition-colors ${FOCUS_RING}`}
-                            title="Menu Navigasi"
+                            title={t('nav.navMenuAria')}
                         >
-                            {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                            {isMobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
                         </button>
                     </div>
                 </div>
@@ -682,6 +736,40 @@ export default function Navbar({
             {/* Mobile & Tablet Slide-down Nav Menu */}
             {isMobileMenuOpen && (
                 <div className="xl:hidden border-t border-stone-200 bg-white px-4 py-3 space-y-1 shadow-lg max-h-[80vh] overflow-y-auto">
+                    {/* Pemilih Bahasa penuh di menu mobile */}
+                    <div className="pb-2.5 mb-1 border-b border-stone-100">
+                        <div className="px-2 text-xs font-bold text-stone-600 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                            <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>{t('lang.label')}</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 px-1" role="group" aria-label={t('lang.ariaGroup')}>
+                            <button
+                                type="button"
+                                onClick={() => setLang('id')}
+                                aria-pressed={lang === 'id'}
+                                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${FOCUS_RING} ${
+                                    lang === 'id'
+                                        ? 'bg-[#204a2c] text-white border-[#204a2c]'
+                                        : 'bg-[#faf9f6] text-stone-800 border-[#78716c] hover:bg-stone-100'
+                                }`}
+                            >
+                                {t('lang.shortId')} - {t('lang.fullId')}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setLang('en')}
+                                aria-pressed={lang === 'en'}
+                                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${FOCUS_RING} ${
+                                    lang === 'en'
+                                        ? 'bg-[#204a2c] text-white border-[#204a2c]'
+                                        : 'bg-[#faf9f6] text-stone-800 border-[#78716c] hover:bg-stone-100'
+                                }`}
+                            >
+                                {t('lang.shortEn')} - {t('lang.fullEn')}
+                            </button>
+                        </div>
+                    </div>
+
                     <button
                         type="button"
                         onClick={() => handleNavClick('home')}
@@ -689,13 +777,13 @@ export default function Navbar({
                             activeNavLink === 'home' ? 'text-stone-950 font-bold bg-stone-50' : 'text-stone-700'
                         }`}
                     >
-                        <span>Beranda</span>
+                        <span>{t('nav.home')}</span>
                         {activeNavLink === 'home' && <span className="w-2 h-2 rounded-full bg-[#204a2c]" />}
                     </button>
 
                     <div className="py-2 border-y border-stone-100">
                         <div className="px-2 text-xs font-bold text-stone-600 uppercase tracking-wider mb-1">
-                            Kategori Produk
+                            {t('nav.categoryProducts')}
                         </div>
                         <div className="pl-2 space-y-0.5">
                             <button
@@ -705,7 +793,7 @@ export default function Navbar({
                                     selectedCategory === null ? 'font-bold text-stone-950 bg-stone-50' : 'text-stone-700'
                                 }`}
                             >
-                                <span>Semua Produk</span>
+                                <span>{t('nav.allProducts')}</span>
                             </button>
                             {categories.map((cat) => (
                                 <button
@@ -718,7 +806,7 @@ export default function Navbar({
                                             : 'text-stone-700'
                                     }`}
                                 >
-                                    <span>{cat.nama_kategori}</span>
+                                    <span>{getLocalizedCategoryName(cat.nama_kategori, lang)}</span>
                                     <span className="text-[11px] text-stone-600 font-mono">{cat.produk_count}</span>
                                 </button>
                             ))}
@@ -732,7 +820,7 @@ export default function Navbar({
                             activeNavLink === 'new_arrivals' ? 'text-stone-950 font-bold bg-stone-50' : 'text-stone-700'
                         }`}
                     >
-                        <span>Produk Terbaru</span>
+                        <span>{t('nav.newArrivals')}</span>
                         {activeNavLink === 'new_arrivals' && <span className="w-2 h-2 rounded-full bg-[#204a2c]" />}
                     </button>
 
@@ -743,7 +831,7 @@ export default function Navbar({
                             activeNavLink === 'shop' ? 'text-stone-950 font-bold bg-stone-50' : 'text-stone-700'
                         }`}
                     >
-                        <span>Katalog Belanja</span>
+                        <span>{t('nav.shop')}</span>
                         {activeNavLink === 'shop' && <span className="w-2 h-2 rounded-full bg-[#204a2c]" />}
                     </button>
 
@@ -754,7 +842,7 @@ export default function Navbar({
                             activeNavLink === 'best_sellers' ? 'text-stone-950 font-bold bg-stone-50' : 'text-stone-700'
                         }`}
                     >
-                        <span>Produk Terlaris</span>
+                        <span>{t('nav.bestSellers')}</span>
                         {activeNavLink === 'best_sellers' && <span className="w-2 h-2 rounded-full bg-[#204a2c]" />}
                     </button>
 
@@ -765,7 +853,7 @@ export default function Navbar({
                             activeNavLink === 'about' ? 'text-stone-950 font-bold bg-stone-50' : 'text-stone-700'
                         }`}
                     >
-                        <span>Tentang Kami</span>
+                        <span>{t('nav.about')}</span>
                     </button>
 
                     <button
@@ -775,7 +863,7 @@ export default function Navbar({
                             activeNavLink === 'contact' ? 'text-stone-950 font-bold bg-stone-50' : 'text-stone-700'
                         }`}
                     >
-                        <span>Hubungi Kami</span>
+                        <span>{t('nav.contact')}</span>
                     </button>
 
                     <div className="pt-2 border-t border-stone-200">
@@ -788,10 +876,10 @@ export default function Navbar({
                             className={`w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-stone-100 text-stone-800 text-xs font-semibold flex items-center justify-between ${FOCUS_RING}`}
                         >
                             <span className="flex items-center gap-2">
-                                <GitFork className="w-4 h-4 text-stone-700" />
-                                Arsitektur Sistem (Alur Belanja)
+                                <GitFork className="w-4 h-4 text-stone-700" aria-hidden="true" />
+                                {t('nav.systemArchitecture')}
                             </span>
-                            <ArrowRight className="w-3.5 h-3.5 text-stone-700" />
+                            <ArrowRight className="w-3.5 h-3.5 text-stone-700" aria-hidden="true" />
                         </button>
                     </div>
                 </div>

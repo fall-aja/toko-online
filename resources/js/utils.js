@@ -1,3 +1,6 @@
+import { TRANSLATIONS } from './i18n/translations';
+import { PRODUCT_PHOTOS } from './data/productPhotos';
+
 export function formatRupiah(amount) {
     if (isNaN(amount)) return 'Rp 0';
     return new Intl.NumberFormat('id-ID', {
@@ -7,49 +10,46 @@ export function formatRupiah(amount) {
     }).format(amount);
 }
 
-export function formatDate(dateString) {
+export function formatDate(dateString, lang = 'id') {
     if (!dateString) return '-';
     const date = new Date(dateString);
-    return new Intl.DateTimeFormat('id-ID', {
+    const locale = lang === 'en' ? 'en-US' : 'id-ID';
+    const formatted = new Intl.DateTimeFormat(locale, {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
-    }).format(date) + ' WIB';
+    }).format(date);
+    return lang === 'en' ? formatted : `${formatted} WIB`;
 }
 
-export const STATUS_CONFIG = {
+const STATUS_STYLE_MAP = {
     pending: {
-        label: 'Menunggu Pembayaran',
         bg: 'bg-amber-50',
         text: 'text-amber-700',
         border: 'border-amber-200',
         dot: 'bg-amber-500',
     },
     paid: {
-        label: 'Sudah Dibayar',
         bg: 'bg-sky-50',
         text: 'text-sky-700',
         border: 'border-sky-200',
         dot: 'bg-sky-500',
     },
     shipped: {
-        label: 'Sedang Dikirim',
         bg: 'bg-indigo-50',
         text: 'text-indigo-700',
         border: 'border-indigo-200',
         dot: 'bg-indigo-500',
     },
     completed: {
-        label: 'Selesai',
         bg: 'bg-emerald-50',
         text: 'text-emerald-700',
         border: 'border-emerald-200',
         dot: 'bg-emerald-500',
     },
     cancelled: {
-        label: 'Dibatalkan',
         bg: 'bg-rose-50',
         text: 'text-rose-700',
         border: 'border-rose-200',
@@ -57,25 +57,23 @@ export const STATUS_CONFIG = {
     },
 };
 
-export const PAYMENT_METHODS = {
-    transfer: {
-        name: 'Transfer Bank (BCA / Mandiri / BRI)',
-        desc: 'Verifikasi instan via Virtual Account atau Cek Otomatis',
-        badge: 'Otomatis',
-    },
-    ewallet: {
-        name: 'E-Wallet (GoPay / OVO / Dana / ShopeePay)',
-        desc: 'Scan QRIS atau bayar langsung via aplikasi e-wallet',
-        badge: 'Cepat & Praktis',
-    },
-    cod: {
-        name: 'COD (Cash on Delivery)',
-        desc: 'Bayar tunai di tempat ke kurir saat pesanan tiba',
-        badge: 'Bayar di Tempat',
-    },
-};
+export function getStatusConfig(lang = 'id') {
+    const labels = (TRANSLATIONS[lang] || TRANSLATIONS.id).status;
+    return Object.fromEntries(
+        Object.entries(STATUS_STYLE_MAP).map(([key, style]) => [
+            key,
+            { label: labels[key] || key, ...style },
+        ])
+    );
+}
 
-import { PRODUCT_PHOTOS } from './data/productPhotos';
+export function getPaymentMethods(lang = 'id') {
+    return (TRANSLATIONS[lang] || TRANSLATIONS.id).payment;
+}
+
+export const STATUS_CONFIG = getStatusConfig('id');
+export const PAYMENT_METHODS = getPaymentMethods('id');
+
 export { PRODUCT_PHOTOS };
 
 export function getProductPhoto(nama) {
@@ -93,4 +91,3 @@ export function getInitials(name) {
     }
     return (parts[0][0] + parts[1][0]).toUpperCase();
 }
-

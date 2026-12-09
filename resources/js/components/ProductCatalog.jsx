@@ -1,31 +1,38 @@
 import React, { useState } from 'react';
-import { 
-    ShoppingCart, 
-    Check, 
-    Package, 
+import {
+    ShoppingCart,
+    Check,
+    Package,
     ArrowUpDown,
     Heart,
     Star,
     ArrowRight
 } from 'lucide-react';
 import { formatRupiah, getProductPhoto } from '../utils';
+import { useLanguage } from '../i18n/LanguageContext';
+import {
+    getLocalizedCategoryName,
+    getLocalizedProductName,
+    getLocalizedProductDesc,
+    getLocalizedColorName,
+} from '../i18n/catalogTranslations';
 
-// Helper to determine product badge matching Indonesian terms
-function getProductBadge(product) {
+// Helper untuk menentukan badge produk sesuai bahasa aktif
+function getProductBadge(product, t) {
     const name = (product.nama_produk || '').toLowerCase();
     if (name.includes('hitam') || name.includes('hoodie') || name.includes('ultra')) {
-        return { label: 'Terlaris', bg: 'bg-[#e07000]' };
+        return { key: 'best', label: t('catalog.badgeBestSeller'), bg: 'bg-[#e07000]' };
     }
     if (name.includes('biru') || name.includes('sneakers') || name.includes('cokelat') || name.includes('keyboard')) {
-        return { label: 'Terbaru', bg: 'bg-[#194d33]' };
+        return { key: 'new', label: t('catalog.badgeNew'), bg: 'bg-[#194d33]' };
     }
     if (name.includes('cream') || name.includes('backpack') || name.includes('earphone') || name.includes('linen')) {
-        return { label: 'Diskon', bg: 'bg-[#204a2c]' };
+        return { key: 'sale', label: t('catalog.badgeSale'), bg: 'bg-[#204a2c]' };
     }
     const badges = [
-        { label: 'Diskon', bg: 'bg-[#204a2c]' },
-        { label: 'Terlaris', bg: 'bg-[#e07000]' },
-        { label: 'Terbaru', bg: 'bg-[#194d33]' }
+        { key: 'sale', label: t('catalog.badgeSale'), bg: 'bg-[#204a2c]' },
+        { key: 'best', label: t('catalog.badgeBestSeller'), bg: 'bg-[#e07000]' },
+        { key: 'new', label: t('catalog.badgeNew'), bg: 'bg-[#194d33]' }
     ];
     return badges[product.id_produk % badges.length];
 }
@@ -49,9 +56,10 @@ export default function ProductCatalog({
     onToggleWishlist,
     catalogSortBy = 'newest'
 }) {
+    const { lang, t } = useLanguage();
     const [sortBy, setSortBy] = useState(catalogSortBy || 'newest');
     const [onlyInStock, setOnlyInStock] = useState(false);
-    const [addedIds, setAddedIds] = useState([]);
+    const [addedIds] = useState([]);
 
     React.useEffect(() => {
         if (catalogSortBy) {
@@ -59,15 +67,17 @@ export default function ProductCatalog({
         }
     }, [catalogSortBy]);
 
-    // Filter products
+    // Filter products across both Indonesian DB names and localized English names
     const filteredProducts = products.filter(p => {
         if (selectedCategory && p.kategori_id !== selectedCategory) {
             return false;
         }
         if (searchQuery.trim() !== '') {
             const q = searchQuery.toLowerCase();
-            const matchName = p.nama_produk.toLowerCase().includes(q);
-            const matchDesc = p.deskripsi && p.deskripsi.toLowerCase().includes(q);
+            const localizedName = getLocalizedProductName(p.nama_produk, lang).toLowerCase();
+            const localizedDesc = getLocalizedProductDesc(p, lang).toLowerCase();
+            const matchName = p.nama_produk.toLowerCase().includes(q) || localizedName.includes(q);
+            const matchDesc = (p.deskripsi && p.deskripsi.toLowerCase().includes(q)) || localizedDesc.includes(q);
             if (!matchName && !matchDesc) return false;
         }
         if (onlyInStock && p.stok <= 0) {
@@ -90,24 +100,24 @@ export default function ProductCatalog({
 
     return (
         <div className="space-y-6">
-            
             {/* Section Header Produk Pilihan */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
                 <div>
                     <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 font-sans">
-                        Koleksi Produk Pilihan
+                        {t('catalog.sectionTitle')}
                     </h2>
                 </div>
 
                 <div className="flex items-center gap-4">
                     <button
+                        type="button"
                         onClick={() => {
                             setSelectedCategory(null);
                         }}
-                        className="text-xs sm:text-sm font-semibold text-[#204a2c] hover:text-[#132e1b] flex items-center gap-1.5 transition-colors group cursor-pointer"
+                        className="min-h-[44px] text-xs sm:text-sm font-semibold text-[#204a2c] hover:text-[#132e1b] flex items-center gap-1.5 transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] rounded-lg px-1"
                     >
-                        <span>Lihat Semua Produk</span>
-                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                        <span>{t('catalog.viewAll')}</span>
+                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                     </button>
                 </div>
             </div>
@@ -118,28 +128,31 @@ export default function ProductCatalog({
                     {/* Category Pills */}
                     <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-0.5">
                         <button
+                            type="button"
                             onClick={() => setSelectedCategory(null)}
-                            className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs transition-all font-medium cursor-pointer ${
+                            className={`shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-full text-xs transition-all font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] ${
                                 selectedCategory === null
                                     ? 'bg-[#204a2c] text-white shadow-xs'
-                                    : 'bg-stone-50 text-stone-600 border border-stone-200 hover:border-stone-400'
+                                    : 'bg-stone-50 text-stone-700 border border-stone-200 hover:border-stone-400'
                             }`}
                         >
-                            Semua Produk ({products.length})
+                            {t('catalog.allProductsCount', { count: products.length })}
                         </button>
                         {categories.map((cat) => {
                             const isSelected = selectedCategory === cat.id_kategori;
+                            const catLabel = getLocalizedCategoryName(cat.nama_kategori, lang);
                             return (
                                 <button
+                                    type="button"
                                     key={cat.id_kategori}
                                     onClick={() => setSelectedCategory(isSelected ? null : cat.id_kategori)}
-                                    className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs transition-all font-medium cursor-pointer ${
+                                    className={`shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-full text-xs transition-all font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] ${
                                         isSelected
                                             ? 'bg-[#204a2c] text-white shadow-xs'
-                                            : 'bg-stone-50 text-stone-600 border border-stone-200 hover:border-stone-400'
+                                            : 'bg-stone-50 text-stone-700 border border-stone-200 hover:border-stone-400'
                                     }`}
                                 >
-                                    {cat.nama_kategori} ({cat.produk_count ?? 0})
+                                    {catLabel} ({cat.produk_count ?? 0})
                                 </button>
                             );
                         })}
@@ -147,47 +160,49 @@ export default function ProductCatalog({
 
                     {/* Filter and Sorting Controls */}
                     <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end text-xs text-stone-600">
-                        <label className="flex items-center gap-2 cursor-pointer select-none">
+                        <label className="flex items-center gap-2 cursor-pointer select-none min-h-[38px]">
                             <input
                                 type="checkbox"
                                 checked={onlyInStock}
                                 onChange={(e) => setOnlyInStock(e.target.checked)}
-                                className="rounded border-stone-300 text-[#204a2c] focus:ring-[#204a2c] w-3.5 h-3.5 cursor-pointer"
+                                className="rounded border-stone-300 text-[#204a2c] focus:ring-[#204a2c] w-4 h-4 cursor-pointer"
                             />
-                            <span className="text-stone-700 font-medium">Stok Tersedia</span>
+                            <span className="text-stone-700 font-medium">{t('catalog.inStockOnly')}</span>
                         </label>
 
                         <div className="flex items-center gap-1.5 border-l border-stone-200 pl-3">
-                            <ArrowUpDown className="w-3.5 h-3.5 text-stone-400" />
+                            <ArrowUpDown className="w-3.5 h-3.5 text-stone-500" aria-hidden="true" />
                             <select
+                                aria-label={t('catalog.sortLabel')}
                                 value={sortBy}
                                 onChange={(e) => setSortBy(e.target.value)}
-                                className="bg-transparent border-none text-xs font-semibold text-stone-800 focus:outline-none cursor-pointer"
+                                className="min-h-[38px] bg-transparent border-none text-xs font-semibold text-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] rounded cursor-pointer"
                             >
-                                <option value="newest">Terbaru</option>
-                                <option value="price_asc">Harga: Rendah ke Tinggi</option>
-                                <option value="price_desc">Harga: Tinggi ke Rendah</option>
+                                <option value="newest">{t('catalog.sortNewest')}</option>
+                                <option value="price_asc">{t('catalog.sortPriceAsc')}</option>
+                                <option value="price_desc">{t('catalog.sortPriceDesc')}</option>
                             </select>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* Product Grid - Exactly matching ShopifyRetail layout with 6 columns on desktop */}
+            {/* Product Grid */}
             {sortedProducts.length === 0 ? (
                 <div className="bg-white rounded-3xl border border-stone-200 p-16 text-center shadow-2xs">
-                    <Package className="w-12 h-12 text-stone-300 mx-auto mb-3 stroke-1" />
+                    <Package className="w-12 h-12 text-stone-300 mx-auto mb-3 stroke-1" aria-hidden="true" />
                     <h3 className="text-xl font-bold text-stone-900 mb-1">
-                        Koleksi Tidak Ditemukan
+                        {t('catalog.emptyTitle')}
                     </h3>
-                    <p className="text-xs text-stone-500 max-w-sm mx-auto mb-5">
-                        Coba sesuaikan kata kunci pencarian Anda atau periksa kategori kurasi lainnya.
+                    <p className="text-xs text-stone-600 max-w-sm mx-auto mb-5">
+                        {t('catalog.emptyDesc')}
                     </p>
                     <button
+                        type="button"
                         onClick={() => setSelectedCategory(null)}
-                        className="px-5 py-2.5 bg-[#204a2c] text-white text-xs font-medium rounded-full hover:bg-[#15351e] transition-colors cursor-pointer"
+                        className="min-h-[44px] px-5 py-2.5 bg-[#204a2c] text-white text-xs font-medium rounded-full hover:bg-[#15351e] transition-colors cursor-pointer"
                     >
-                        Tampilkan Seluruh Koleksi
+                        {t('catalog.showAllCollection')}
                     </button>
                 </div>
             ) : (
@@ -196,14 +211,13 @@ export default function ProductCatalog({
                         const isAdded = addedIds.includes(product.id_produk);
                         const isOutOfStock = product.stok <= 0;
                         const isWishlisted = wishlistIds.includes(product.id_produk);
-                        const badge = getProductBadge(product);
+                        const badge = getProductBadge(product, t);
                         const reviewCount = getProductReviews(product);
-                        const isSale = badge.label === 'Diskon';
-                        const originalPrice = isSale 
-                            ? Math.round((product.harga * 1.25) / 5000) * 5000 
+                        const isSale = badge.key === 'sale';
+                        const originalPrice = isSale
+                            ? Math.round((product.harga * 1.25) / 5000) * 5000
                             : null;
-                        const hasVariants = (Array.isArray(product.ukuran) && product.ukuran.length > 0) || 
-                                            (Array.isArray(product.warna) && product.warna.length > 0);
+                        const displayName = getLocalizedProductName(product.nama_produk, lang);
 
                         return (
                             <div
@@ -212,20 +226,20 @@ export default function ProductCatalog({
                                 className="group bg-white rounded-2xl border border-stone-200/80 hover:border-stone-400 hover:shadow-md transition-all duration-300 flex flex-col p-3 sm:p-3.5 cursor-pointer relative justify-between"
                             >
                                 <div>
-                                    {/* Product Image Container with 4:5 aspect ratio and uniform pure white bg */}
+                                    {/* Product Image Container */}
                                     <div className="relative aspect-[4/5] w-full bg-white rounded-xl overflow-hidden flex items-center justify-center p-2 mb-2.5">
                                         <img
                                             src={getProductPhoto(product.nama_produk)}
-                                            alt={product.nama_produk}
+                                            alt={displayName}
                                             className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                                             loading="lazy"
                                         />
 
-                                        {/* Status Badge (Diskon, Terlaris, Terbaru) */}
+                                        {/* Status Badge */}
                                         <div className="absolute top-2.5 left-2.5 z-10">
                                             {isOutOfStock ? (
                                                 <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-stone-800 text-white shadow-2xs">
-                                                    Habis
+                                                    {t('catalog.soldOut')}
                                                 </span>
                                             ) : (
                                                 <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold text-white shadow-2xs ${badge.bg}`}>
@@ -236,36 +250,38 @@ export default function ProductCatalog({
 
                                         {/* Wishlist Heart Button */}
                                         <button
+                                            type="button"
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 if (onToggleWishlist) onToggleWishlist(product);
                                             }}
-                                            className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/95 hover:bg-white flex items-center justify-center text-stone-700 shadow-2xs transition-transform hover:scale-110 focus:outline-none z-10"
-                                            title={isWishlisted ? 'Hapus dari Daftar Keinginan' : 'Tambah ke Daftar Keinginan'}
+                                            aria-label={isWishlisted ? t('catalog.removeWishlist') : t('catalog.addWishlist')}
+                                            className="absolute top-1.5 right-1.5 w-9 h-9 rounded-full bg-white/95 hover:bg-white flex items-center justify-center text-stone-700 shadow-2xs transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] z-10"
+                                            title={isWishlisted ? t('catalog.removeWishlist') : t('catalog.addWishlist')}
                                         >
                                             <Heart className={`w-3.5 h-3.5 transition-colors ${
-                                                isWishlisted 
-                                                    ? 'fill-rose-500 text-rose-500' 
+                                                isWishlisted
+                                                    ? 'fill-rose-500 text-rose-500'
                                                     : 'text-stone-700'
-                                            }`} />
+                                            }`} aria-hidden="true" />
                                         </button>
                                     </div>
 
                                     {/* Product Title */}
-                                    <h3 
+                                    <h3
                                         className="font-semibold text-xs sm:text-[13px] text-stone-900 group-hover:text-[#204a2c] transition-colors truncate mb-1 leading-snug"
-                                        title={product.nama_produk}
+                                        title={displayName}
                                     >
-                                        {product.nama_produk}
+                                        {displayName}
                                     </h3>
 
-                                    {/* Price Line in Indonesian Rupiah (Rp) */}
+                                    {/* Price Line */}
                                     <div className="flex items-baseline gap-1.5 flex-wrap mb-1">
                                         <span className="text-xs sm:text-sm font-bold text-stone-950 tracking-tight">
                                             {formatRupiah(product.harga)}
                                         </span>
                                         {originalPrice && (
-                                            <span className="text-[10px] sm:text-xs text-stone-400 line-through font-normal">
+                                            <span className="text-[10px] sm:text-xs text-stone-500 line-through font-normal">
                                                 {formatRupiah(originalPrice)}
                                             </span>
                                         )}
@@ -273,12 +289,12 @@ export default function ProductCatalog({
 
                                     {/* 5-Star Rating & Review Count */}
                                     <div className="flex items-center gap-1 mb-2">
-                                        <div className="flex text-amber-400">
+                                        <div className="flex text-amber-400" aria-hidden="true">
                                             {[...Array(5)].map((_, i) => (
                                                 <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-400" />
                                             ))}
                                         </div>
-                                        <span className="text-[11px] text-stone-500 font-normal">
+                                        <span className="text-[11px] text-stone-600 font-normal">
                                             ({reviewCount})
                                         </span>
                                     </div>
@@ -289,20 +305,20 @@ export default function ProductCatalog({
                                             {Array.isArray(product.warna) && product.warna.length > 0 && (
                                                 <div className="flex items-center gap-1">
                                                     {product.warna.slice(0, 4).map((c, i) => (
-                                                        <span 
+                                                        <span
                                                             key={i}
                                                             className="w-2.5 h-2.5 rounded-full border border-stone-300"
                                                             style={{ backgroundColor: c.hex }}
-                                                            title={c.nama}
+                                                            title={getLocalizedColorName(c.nama, lang)}
                                                         />
                                                     ))}
                                                     {product.warna.length > 4 && (
-                                                        <span className="text-[9px] text-stone-400 font-medium">+{product.warna.length - 4}</span>
+                                                        <span className="text-[9px] text-stone-500 font-medium">+{product.warna.length - 4}</span>
                                                     )}
                                                 </div>
                                             )}
                                             {Array.isArray(product.ukuran) && product.ukuran.length > 0 && (
-                                                <span className="text-[10px] text-stone-400 font-medium ml-auto tracking-wide">
+                                                <span className="text-[10px] text-stone-500 font-medium ml-auto tracking-wide">
                                                     {product.ukuran.join(' ')}
                                                 </span>
                                             )}
@@ -313,26 +329,27 @@ export default function ProductCatalog({
                                 {/* Full-Width Forest Green Add to Cart Button */}
                                 <div>
                                     <button
+                                        type="button"
                                         onClick={(e) => handleAdd(product, e)}
                                         disabled={isOutOfStock}
-                                        className={`w-full py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer ${
+                                        className={`w-full min-h-[40px] py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] ${
                                             isOutOfStock
-                                                ? 'bg-stone-100 text-stone-400 cursor-not-allowed'
+                                                ? 'bg-stone-100 text-stone-500 cursor-not-allowed'
                                                 : isAdded
                                                 ? 'bg-[#15351e] text-emerald-200'
                                                 : 'bg-[#204a2c] hover:bg-[#15351e] active:scale-[0.98] text-white'
                                         }`}
-                                        title="Pilih Opsi & Beli"
+                                        title={t('catalog.chooseOptions')}
                                     >
                                         {isAdded ? (
                                             <>
-                                                <Check className="w-3.5 h-3.5" />
-                                                <span>Ditambahkan</span>
+                                                <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                                                <span>{t('catalog.added')}</span>
                                             </>
                                         ) : (
                                             <>
-                                                <ShoppingCart className="w-3.5 h-3.5" />
-                                                <span>Pilih Opsi & Beli</span>
+                                                <ShoppingCart className="w-3.5 h-3.5" aria-hidden="true" />
+                                                <span>{t('catalog.chooseOptions')}</span>
                                             </>
                                         )}
                                     </button>
