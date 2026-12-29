@@ -24,7 +24,7 @@ export default function OrderSuccessModal({ transaction, isOpen, onClose, onView
     const paymentInfo = paymentMap[transaction.metode_pembayaran] || { name: transaction.metode_pembayaran };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
+        <div data-lenis-prevent className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
             <div
                 role="dialog"
                 aria-modal="true"

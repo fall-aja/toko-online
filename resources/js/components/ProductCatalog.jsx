@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
 import {
     ShoppingCart,
     Check,
@@ -10,6 +11,8 @@ import {
 } from 'lucide-react';
 import { formatRupiah, getProductPhoto } from '../utils';
 import { useLanguage } from '../i18n/LanguageContext';
+import { useSmoothScroll } from '../motion/SmoothScrollContext';
+import ScrollRevealWords from './ScrollRevealWords';
 import {
     getLocalizedCategoryName,
     getLocalizedProductName,
@@ -57,15 +60,20 @@ export default function ProductCatalog({
     catalogSortBy = 'newest'
 }) {
     const { lang, t } = useLanguage();
+    const { refreshScrollTriggers, prefersReducedMotion } = useSmoothScroll();
     const [sortBy, setSortBy] = useState(catalogSortBy || 'newest');
     const [onlyInStock, setOnlyInStock] = useState(false);
     const [addedIds] = useState([]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (catalogSortBy) {
             setSortBy(catalogSortBy);
         }
     }, [catalogSortBy]);
+
+    useEffect(() => {
+        refreshScrollTriggers();
+    }, [selectedCategory, sortBy, onlyInStock, searchQuery, products.length, refreshScrollTriggers]);
 
     // Filter products across both Indonesian DB names and localized English names
     const filteredProducts = products.filter(p => {
@@ -104,7 +112,10 @@ export default function ProductCatalog({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
                 <div>
                     <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 font-sans">
-                        {t('catalog.sectionTitle')}
+                        <ScrollRevealWords
+                            text={t('catalog.sectionTitle')}
+                            triggerStart="top 90%"
+                        />
                     </h2>
                 </div>
 
@@ -207,7 +218,7 @@ export default function ProductCatalog({
                 </div>
             ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 sm:gap-4">
-                    {sortedProducts.map((product) => {
+                    {sortedProducts.map((product, index) => {
                         const isAdded = addedIds.includes(product.id_produk);
                         const isOutOfStock = product.stok <= 0;
                         const isWishlisted = wishlistIds.includes(product.id_produk);
@@ -218,12 +229,35 @@ export default function ProductCatalog({
                             ? Math.round((product.harga * 1.25) / 5000) * 5000
                             : null;
                         const displayName = getLocalizedProductName(product.nama_produk, lang);
+                        const entranceDelay = Math.min((index % 6) * 0.05, 0.25);
 
                         return (
-                            <div
-                                key={product.id_produk}
+                            <motion.div
+                                key={`${selectedCategory ?? 'all'}-${sortBy}-${product.id_produk}`}
+                                data-product-card
                                 onClick={() => onOpenProductDetail(product)}
-                                className="group bg-white rounded-2xl border border-stone-200/80 hover:border-stone-400 hover:shadow-md transition-all duration-300 flex flex-col p-3 sm:p-3.5 cursor-pointer relative justify-between"
+                                initial={prefersReducedMotion ? false : { opacity: 0, y: 20, scale: 0.98 }}
+                                whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+                                viewport={{ once: true, amount: 0.08 }}
+                                whileHover={
+                                    prefersReducedMotion
+                                        ? undefined
+                                        : {
+                                              y: -6,
+                                              transition: { type: 'spring', stiffness: 380, damping: 26 },
+                                          }
+                                }
+                                whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
+                                transition={
+                                    prefersReducedMotion
+                                        ? { duration: 0 }
+                                        : {
+                                              duration: 0.42,
+                                              delay: entranceDelay,
+                                              ease: [0.22, 1, 0.36, 1],
+                                          }
+                                }
+                                className="group bg-white rounded-2xl border border-stone-200/80 hover:border-stone-400 hover:shadow-lg transition-colors transition-shadow duration-300 flex flex-col p-3 sm:p-3.5 cursor-pointer relative justify-between"
                             >
                                 <div>
                                     {/* Product Image Container */}
@@ -249,14 +283,16 @@ export default function ProductCatalog({
                                         </div>
 
                                         {/* Wishlist Heart Button */}
-                                        <button
+                                        <motion.button
                                             type="button"
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 if (onToggleWishlist) onToggleWishlist(product);
                                             }}
+                                            whileHover={{ scale: 1.12 }}
+                                            whileTap={{ scale: 0.9 }}
                                             aria-label={isWishlisted ? t('catalog.removeWishlist') : t('catalog.addWishlist')}
-                                            className="absolute top-1.5 right-1.5 w-9 h-9 rounded-full bg-white/95 hover:bg-white flex items-center justify-center text-stone-700 shadow-2xs transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] z-10"
+                                            className="absolute top-1.5 right-1.5 w-9 h-9 rounded-full bg-white/95 hover:bg-white flex items-center justify-center text-stone-700 shadow-2xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] z-10"
                                             title={isWishlisted ? t('catalog.removeWishlist') : t('catalog.addWishlist')}
                                         >
                                             <Heart className={`w-3.5 h-3.5 transition-colors ${
@@ -264,7 +300,7 @@ export default function ProductCatalog({
                                                     ? 'fill-rose-500 text-rose-500'
                                                     : 'text-stone-700'
                                             }`} aria-hidden="true" />
-                                        </button>
+                                        </motion.button>
                                     </div>
 
                                     {/* Product Title */}
@@ -328,16 +364,17 @@ export default function ProductCatalog({
 
                                 {/* Full-Width Forest Green Add to Cart Button */}
                                 <div>
-                                    <button
+                                    <motion.button
                                         type="button"
                                         onClick={(e) => handleAdd(product, e)}
                                         disabled={isOutOfStock}
-                                        className={`w-full min-h-[40px] py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] ${
+                                        whileTap={isOutOfStock ? undefined : { scale: 0.97 }}
+                                        className={`w-full min-h-[40px] py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] ${
                                             isOutOfStock
                                                 ? 'bg-stone-100 text-stone-500 cursor-not-allowed'
                                                 : isAdded
                                                 ? 'bg-[#15351e] text-emerald-200'
-                                                : 'bg-[#204a2c] hover:bg-[#15351e] active:scale-[0.98] text-white'
+                                                : 'bg-[#204a2c] hover:bg-[#15351e] text-white'
                                         }`}
                                         title={t('catalog.chooseOptions')}
                                     >
@@ -352,9 +389,9 @@ export default function ProductCatalog({
                                                 <span>{t('catalog.chooseOptions')}</span>
                                             </>
                                         )}
-                                    </button>
+                                    </motion.button>
                                 </div>
-                            </div>
+                            </motion.div>
                         );
                     })}
                 </div>

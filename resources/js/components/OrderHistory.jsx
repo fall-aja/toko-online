@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import {
     Package,
     Calendar,
@@ -17,9 +18,12 @@ import {
 import { formatRupiah, formatDate, getProductPhoto, getStatusConfig, getPaymentMethods } from '../utils';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getLocalizedOrderItemName } from '../i18n/catalogTranslations';
+import { useSmoothScroll } from '../motion/SmoothScrollContext';
+import ScrollRevealWords from './ScrollRevealWords';
 
 export default function OrderHistory({ transactions, onStartShopping, currentUser, onUpdateOrderStatus }) {
     const { lang, t } = useLanguage();
+    const { prefersReducedMotion } = useSmoothScroll();
     const [selectedStatus, setSelectedStatus] = useState('all');
     const [expandedId, setExpandedId] = useState(null);
     const [updatingId, setUpdatingId] = useState(null);
@@ -64,7 +68,10 @@ export default function OrderHistory({ transactions, onStartShopping, currentUse
                             <span>{t('orders.dbBadge')}</span>
                         </div>
                         <h1 className="text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">
-                            {t('orders.title')}
+                            <ScrollRevealWords
+                                text={t('orders.title')}
+                                triggerStart="top 94%"
+                            />
                         </h1>
                         <p className="text-xs text-stone-600 mt-1 leading-relaxed">
                             {t('orders.accountLine')} <strong className="text-stone-900">{currentUser?.nama_lengkap}</strong> (@{currentUser?.username}) &bull; {t('orders.totalRecorded', { count: transactions.length })}
@@ -133,7 +140,7 @@ export default function OrderHistory({ transactions, onStartShopping, currentUse
                 </div>
             ) : (
                 <div className="space-y-4">
-                    {filteredTransactions.map((trx) => {
+                    {filteredTransactions.map((trx, index) => {
                         const isExpanded = expandedId === trx.id_transaksi;
                         const status = statusConfig[trx.status] || statusConfig.pending;
                         const payment = paymentMethods[trx.metode_pembayaran] || { name: trx.metode_pembayaran };
@@ -145,9 +152,30 @@ export default function OrderHistory({ transactions, onStartShopping, currentUse
                         const isUpdating = updatingId === orderId;
 
                         return (
-                            <div
+                            <motion.div
                                 key={trx.id_transaksi}
-                                className="bg-white rounded-2xl border border-stone-200 hover:border-stone-300 shadow-2xs overflow-hidden transition-all"
+                                data-order-card
+                                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                                whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+                                viewport={{ once: true, amount: 0.08 }}
+                                whileHover={
+                                    prefersReducedMotion
+                                        ? undefined
+                                        : {
+                                              y: -3,
+                                              transition: { type: 'spring', stiffness: 380, damping: 28 },
+                                          }
+                                }
+                                transition={
+                                    prefersReducedMotion
+                                        ? { duration: 0 }
+                                        : {
+                                              duration: 0.38,
+                                              delay: Math.min(index * 0.05, 0.25),
+                                              ease: [0.22, 1, 0.36, 1],
+                                          }
+                                }
+                                className="bg-white rounded-2xl border border-stone-200 hover:border-stone-300 hover:shadow-md shadow-2xs overflow-hidden transition-colors transition-shadow duration-200"
                             >
                                 <button
                                     type="button"
@@ -345,7 +373,7 @@ export default function OrderHistory({ transactions, onStartShopping, currentUse
                                         </div>
                                     </div>
                                 )}
-                            </div>
+                            </motion.div>
                         );
                     })}
                 </div>

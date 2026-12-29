@@ -101,7 +101,7 @@ export default function FlowchartModal({ isOpen, onClose }) {
     const databaseTables = t('flowchart.tables');
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-950/60 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-200">
+        <div data-lenis-prevent className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-950/60 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-200">
             <div
                 role="dialog"
                 aria-modal="true"

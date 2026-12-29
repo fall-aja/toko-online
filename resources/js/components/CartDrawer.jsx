@@ -40,7 +40,7 @@ export default function CartDrawer({
     const totalItems = cartItems.reduce((sum, item) => sum + item.qty, 0);
 
     return (
-        <div className="fixed inset-0 z-50 overflow-hidden">
+        <div data-lenis-prevent className="fixed inset-0 z-50 overflow-hidden">
             {/* Backdrop */}
             <div
                 onClick={onClose}

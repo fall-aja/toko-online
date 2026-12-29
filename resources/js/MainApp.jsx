@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { MotionConfig } from 'motion/react';
 import Navbar from './components/Navbar';
 import ProductCatalog from './components/ProductCatalog';
 import ProductDetailModal from './components/ProductDetailModal';
@@ -15,10 +16,12 @@ import WishlistModal from './components/WishlistModal';
 import ShopHeroBanner from './components/ShopHeroBanner';
 import Footer from './components/Footer';
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
+import { SmoothScrollProvider, useSmoothScroll } from './motion/SmoothScrollContext';
 import { Loader2, AlertCircle } from 'lucide-react';
 
 function MainAppContent() {
     const { t } = useLanguage();
+    const { scrollToTarget, scrollToTop, setScrollPaused, refreshScrollTriggers } = useSmoothScroll();
 
     // State management
     const [activeTab, setActiveTab] = useState('catalog'); // 'catalog' | 'orders'
@@ -332,15 +335,35 @@ function MainAppContent() {
         if (key === 'new_arrivals') {
             setCatalogSortBy('newest');
             setActiveNavLink('new_arrivals');
-            const el = document.getElementById('catalog-section');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
+            scrollToTarget('#catalog-section', { offset: -96 });
         } else if (key === 'best_sellers') {
             setCatalogSortBy('price_desc');
             setActiveNavLink('best_sellers');
-            const el = document.getElementById('catalog-section');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
+            scrollToTarget('#catalog-section', { offset: -96 });
         }
     };
+
+    const isAnyOverlayOpen = Boolean(
+        selectedProduct ||
+        isCartOpen ||
+        isCheckoutOpen ||
+        isSuccessOpen ||
+        isAuthOpen ||
+        isFlowchartOpen ||
+        isAboutOpen ||
+        isContactOpen ||
+        isWishlistOpen
+    );
+
+    useEffect(() => {
+        setScrollPaused(isAnyOverlayOpen);
+    }, [isAnyOverlayOpen, setScrollPaused]);
+
+    useEffect(() => {
+        if (!isLoading) {
+            refreshScrollTriggers();
+        }
+    }, [isLoading, activeTab, refreshScrollTriggers]);
 
     const cartCount = cartItems.reduce((sum, item) => sum + item.qty, 0);
     const wishlistedProducts = products.filter(p => wishlistIds.includes(p.id_produk));
@@ -449,7 +472,7 @@ function MainAppContent() {
                     setSelectedCategory(null);
                     setSearchQuery('');
                     setActiveNavLink('home');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    scrollToTop();
                 }}
                 onNavigate={(key) => {
                     setActiveTab('catalog');
@@ -464,7 +487,7 @@ function MainAppContent() {
                         setIsAuthOpen(true);
                     } else {
                         setActiveTab('orders');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        scrollToTop();
                     }
                 }}
                 onOpenAccount={(mode) => {
@@ -552,8 +575,12 @@ function MainAppContent() {
 
 export default function MainApp() {
     return (
-        <LanguageProvider>
-            <MainAppContent />
-        </LanguageProvider>
+        <MotionConfig reducedMotion="user">
+            <LanguageProvider>
+                <SmoothScrollProvider>
+                    <MainAppContent />
+                </SmoothScrollProvider>
+            </LanguageProvider>
+        </MotionConfig>
     );
 }

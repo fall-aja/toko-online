@@ -2,6 +2,8 @@ import React from 'react';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getLocalizedCategoryName } from '../i18n/catalogTranslations';
+import { useSmoothScroll } from '../motion/SmoothScrollContext';
+import ScrollRevealWords from './ScrollRevealWords';
 
 const FOCUS_RING =
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9b88a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#17130f]';
@@ -18,6 +20,7 @@ export default function ShopHeroBanner({
     onShopNow,
 }) {
     const { lang, t } = useLanguage();
+    const { scrollToTarget } = useSmoothScroll();
 
     const activeCategory = categories.find(
         (cat) => cat.id_kategori === selectedCategory || cat.category_id === selectedCategory
@@ -28,10 +31,7 @@ export default function ShopHeroBanner({
         : null;
 
     const scrollToCatalog = () => {
-        const catalogEl = document.getElementById('catalog-section');
-        if (catalogEl) {
-            catalogEl.scrollIntoView({ behavior: 'smooth' });
-        }
+        scrollToTarget('#catalog-section', { offset: -96 });
     };
 
     const handleShopNowClick = () => {
@@ -80,12 +80,17 @@ export default function ShopHeroBanner({
                         </div>
 
                         <h1 className="mt-4 font-playfair text-[30px] sm:text-[44px] lg:text-[52px] tracking-tight leading-[1.08]">
-                            <span className="block font-bold text-white">
-                                {t('hero.titleLine1')}
-                            </span>
-                            <span className="block font-semibold italic text-[#d9b88a] mt-1">
-                                {t('hero.titleLine2')}
-                            </span>
+                            <ScrollRevealWords
+                                text={t('hero.titleLine1')}
+                                className="block font-bold text-white"
+                                triggerStart="top 96%"
+                            />
+                            <ScrollRevealWords
+                                text={t('hero.titleLine2')}
+                                className="block font-semibold italic text-[#d9b88a] mt-1"
+                                delay={0.14}
+                                triggerStart="top 96%"
+                            />
                         </h1>
 
                         <p className="mt-5 text-sm sm:text-[15px] text-[#d8cfc4] max-w-[440px] leading-relaxed">

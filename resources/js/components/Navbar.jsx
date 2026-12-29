@@ -17,6 +17,7 @@ import {
 import { getInitials } from '../utils';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getLocalizedCategoryName } from '../i18n/catalogTranslations';
+import { useSmoothScroll } from '../motion/SmoothScrollContext';
 
 const FOCUS_RING =
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204a2c] focus-visible:ring-offset-1';
@@ -47,6 +48,7 @@ export default function Navbar({
     onSwitchUser
 }) {
     const { lang, setLang, toggleLang, t } = useLanguage();
+    const { scrollToTarget, scrollToTop } = useSmoothScroll();
 
     const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -150,15 +152,15 @@ export default function Navbar({
             setActiveTab('catalog');
             if (setSelectedCategory) setSelectedCategory(null);
             if (setSearchQuery) setSearchQuery('');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            scrollToTop();
         } else if (linkKey === 'shop') {
             setActiveTab('catalog');
             if (setSelectedCategory) setSelectedCategory(null);
             const catalogEl = document.getElementById('catalog-section');
             if (catalogEl) {
-                catalogEl.scrollIntoView({ behavior: 'smooth' });
+                scrollToTarget(catalogEl, { offset: -96 });
             } else {
-                window.scrollTo({ top: 350, behavior: 'smooth' });
+                scrollToTarget(350);
             }
         } else if (linkKey === 'new_arrivals') {
             setActiveTab('catalog');
@@ -180,10 +182,7 @@ export default function Navbar({
         if (setActiveNavLink) setActiveNavLink('categories');
         setIsCategoriesOpen(false);
         setIsMobileMenuOpen(false);
-        const catalogEl = document.getElementById('catalog-section');
-        if (catalogEl) {
-            catalogEl.scrollIntoView({ behavior: 'smooth' });
-        }
+        scrollToTarget('#catalog-section', { offset: -96 });
     };
 
     const handleProfileClick = () => {
@@ -735,7 +734,10 @@ export default function Navbar({
 
             {/* Mobile & Tablet Slide-down Nav Menu */}
             {isMobileMenuOpen && (
-                <div className="xl:hidden border-t border-stone-200 bg-white px-4 py-3 space-y-1 shadow-lg max-h-[80vh] overflow-y-auto">
+                <div
+                    data-lenis-prevent
+                    className="xl:hidden border-t border-stone-200 bg-white px-4 py-3 space-y-1 shadow-lg max-h-[80vh] overflow-y-auto"
+                >
                     {/* Pemilih Bahasa penuh di menu mobile */}
                     <div className="pb-2.5 mb-1 border-b border-stone-100">
                         <div className="px-2 text-xs font-bold text-stone-600 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">

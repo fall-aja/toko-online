@@ -278,6 +278,7 @@ export default function AuthModal({
 
     return (
         <div
+            data-lenis-prevent
             className="fixed inset-0 z-50 overflow-y-auto bg-stone-950/60 backdrop-blur-sm"
             onClick={(e) => {
                 if (e.target === e.currentTarget && !loading) {
